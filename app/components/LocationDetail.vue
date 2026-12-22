@@ -189,7 +189,7 @@
 <script setup lang="ts">
 import QRCode from 'qrcode'
 import type { QrisLocation } from '~/types'
-import { parseQris, isMccMismatch } from '~/utils/parseQris'
+import { parseQris, isMccMismatch } from '#shared/utils/parseQris'
 import QrisInfo from '~/components/QrisInfo.vue'
 import { Dialog } from '~/components/ui/dialog'
 import { Alert } from '~/components/ui/alert'

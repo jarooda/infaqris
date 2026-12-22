@@ -1,8 +1,14 @@
-import { addLocation } from '../utils/sheets'
+import { addLocation, getAdminLocations } from '../utils/sheets'
 import { requireAuth } from '../utils/auth'
 import { isAdminEmail } from '../utils/admin'
 import { requireTurnstile } from '../utils/turnstile'
-import { sendPendingNotification, sendSubmissionConfirmation } from '../utils/mailer'
+import { AI_EDITOR, shouldNotifyAiApprovals } from '../utils/aiConfig'
+import { reviewSubmission } from '../utils/review'
+import {
+  sendAdminReviewNotification,
+  sendLocationApprovedNotification,
+  sendSubmissionConfirmation,
+} from '../utils/mailer'
 
 export default defineEventHandler(async (event) => {
   const email = await requireAuth(event)
@@ -24,38 +30,47 @@ export default defineEventHandler(async (event) => {
   const latitude = Math.max(-90, Math.min(90, body.latitude))
   const longitude = Math.max(-180, Math.min(180, body.longitude))
 
-  const admin = await isAdminEmail(email)
-  const status = admin ? '1' : '2'
-
-  const location = await addLocation({
+  const submission = {
     name: body.name.trim(),
     description: body.description?.trim() ?? '',
     latitude,
     longitude,
     qris: body.qris.trim(),
     creator: email,
-    status,
+  }
+
+  // Admin submissions are auto-approved — no review or emails needed.
+  if (await isAdminEmail(email)) return await addLocation({ ...submission, status: '1' })
+
+  const review = await reviewSubmission(submission, getAdminLocations)
+
+  const location = await addLocation({
+    ...submission,
+    status: review.approved ? '1' : '2',
+    latestEditor: review.approved ? AI_EDITOR : '',
+    ai: review.decision
+      ? { decision: review.decision, reasons: review.reasons, model: review.model }
+      : undefined,
   })
 
   // Await before returning — on Vercel serverless the function is terminated
   // as soon as the response is sent, so fire-and-forget never completes.
-  // Admin submissions are auto-approved — no emails needed.
-  // For everyone else: notify the admin, and confirm receipt to the submitter.
-  if (!admin) {
+  const logFailure = (label: string) => (err: unknown) =>
+    console.error(`[mailer] Failed to send ${label}:`, err)
+
+  if (review.approved) {
     await Promise.all([
-      sendPendingNotification({
-        id: location.id,
-        name: location.name,
-        description: location.description,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        creator: location.creator,
-        created_at: location.created_at,
-      }).catch((err) => console.error('[mailer] Failed to send notification:', err)),
-      sendSubmissionConfirmation({
-        name: location.name,
-        creator: location.creator,
-      }).catch((err) => console.error('[mailer] Failed to send confirmation:', err)),
+      sendLocationApprovedNotification(location).catch(logFailure('approval notification')),
+      shouldNotifyAiApprovals()
+        ? sendAdminReviewNotification(location, review).catch(logFailure('notification'))
+        : undefined,
+    ])
+  } else {
+    await Promise.all([
+      sendAdminReviewNotification(location, review).catch(logFailure('notification')),
+      sendSubmissionConfirmation({ name: location.name, creator: location.creator }).catch(
+        logFailure('confirmation'),
+      ),
     ])
   }
 

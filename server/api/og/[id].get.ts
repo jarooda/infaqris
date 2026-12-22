@@ -3,7 +3,7 @@ import type { H3Event } from 'h3'
 import QRCode from 'qrcode'
 import sharp from 'sharp'
 import { getLocations } from '../../utils/sheets'
-import { parseQris, isMccMismatch } from '../../../app/utils/parseQris'
+import { parseQris, isMccMismatch } from '#shared/utils/parseQris'
 
 const QR_SIZE = 800
 const LOGO_RATIO = 0.22

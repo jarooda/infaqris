@@ -149,6 +149,14 @@
               <!-- Status -->
               <TableCell>
                 <Badge :color="statusColor(loc.status)" pill>{{ statusLabel(loc.status) }}</Badge>
+                <div
+                  v-if="loc.ai_decision"
+                  class="text-xs text-(--text-tertiary) mt-1 max-w-55 line-clamp-5 whitespace-pre-line"
+                  :title="[loc.ai_reasons, loc.ai_model].filter(Boolean).join('\n')"
+                >
+                  <strong>AI: {{ loc.ai_decision === 'approve' ? 'setuju' : 'cek manual' }}</strong>
+                  <template v-if="loc.ai_reasons">{{ '\n' + loc.ai_reasons }}</template>
+                </div>
               </TableCell>
 
               <!-- Aksi -->
@@ -291,6 +299,9 @@ interface AdminLocation {
   creator: string
   latest_editor: string
   status: string
+  ai_decision: string
+  ai_reasons: string
+  ai_model: string
   _qris?: ReturnType<typeof parseQris>
 }
 

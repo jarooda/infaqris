@@ -50,7 +50,7 @@
 import type { LocalLocation } from '~/utils/db'
 import { Card } from '~/components/ui/card'
 import { Badge } from '~/components/ui/badge'
-import { parseQris } from '~/utils/parseQris'
+import { parseQris } from '#shared/utils/parseQris'
 
 const props = defineProps<{
   location: LocalLocation

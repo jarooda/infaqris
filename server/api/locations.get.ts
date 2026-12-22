@@ -1,7 +1,7 @@
-import { getLocations } from '../utils/sheets'
+import { getLocations, withoutAiReview } from '../utils/sheets'
 
 function stripEmails(locations: Awaited<ReturnType<typeof getLocations>>) {
-  return locations.map(({ creator: _c, latest_editor: _le, ...loc }) => loc)
+  return locations.map(({ creator: _c, latest_editor: _le, ...loc }) => withoutAiReview(loc))
 }
 
 export default defineEventHandler(async (event) => {

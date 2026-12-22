@@ -177,8 +177,15 @@
             tambah lokasi
           </li>
           <li>
-            <strong>OpenStreetMap / CartoDB</strong> — digunakan untuk tampilan peta; tidak ada data
-            pribadi yang dikirim
+            <strong>OpenStreetMap / CartoDB / Photon (Komoot)</strong> — digunakan untuk tampilan
+            peta dan untuk memeriksa apakah ada masjid di lokasi yang Anda tandai; koordinat kiriman
+            dikirim tanpa identitas Anda
+          </li>
+          <li>
+            <strong>Vikey (layanan AI) dan penyedia model AI-nya</strong> — dapat digunakan untuk
+            membantu meninjau kiriman; menerima nama, deskripsi, nama merchant dan kota QRIS, serta
+            alamat masjid di sekitar lokasi, tetapi bukan email Anda. Penyedia model dapat menyimpan
+            data tersebut untuk waktu terbatas
           </li>
         </ul>
         <ul class="list-disc pl-5 space-y-1 text-(--text-tertiary)">
@@ -208,8 +215,17 @@
           </li>
           <li>
             <em
-              ><strong>OpenStreetMap / CartoDB</strong> — used for map rendering; no personal data
-              is sent</em
+              ><strong>OpenStreetMap / CartoDB / Photon (Komoot)</strong> — used for map rendering
+              and to check whether there is a mosque at the location you pin; submission coordinates
+              are sent without your identity</em
+            >
+          </li>
+          <li>
+            <em
+              ><strong>Vikey (AI service) and its AI model providers</strong> — may be used to help
+              review submissions; receives the name, description, QRIS merchant name and city, and
+              the address of mosques near the pin, but not your email. Model providers may retain
+              this data for a limited time</em
             >
           </li>
         </ul>
@@ -256,7 +272,7 @@
 <script setup lang="ts">
 const { init: initTheme } = useTheme()
 const year = new Date().getFullYear()
-const lastUpdated = 'Mei 2026 / May 2026'
+const lastUpdated = 'Desember 2026 / December 2026'
 
 useSeoMeta({
   title: 'Kebijakan Privasi — InfaQRIS',

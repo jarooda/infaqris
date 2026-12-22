@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import type { QrisLocation } from '~/types'
-import { parseQris } from '~/utils/parseQris'
+import { parseQris } from '#shared/utils/parseQris'
 import QrisInfo from '~/components/QrisInfo.vue'
 import { Dialog } from '~/components/ui/dialog'
 import { Field } from '~/components/ui/field'

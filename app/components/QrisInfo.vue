@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import type { QrisInfo } from '~/utils/parseQris'
+import type { QrisInfo } from '#shared/utils/parseQris'
 import { Collapsible } from '~/components/ui/collapsible'
 import { Button } from '~/components/ui/button'
 

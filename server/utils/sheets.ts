@@ -32,9 +32,10 @@ async function findRowIndex(id: string): Promise<number> {
   return idx
 }
 
-// Sheet columns A–K:
+// Sheet columns A–N:
 // A=id  B=name  C=description  D=latitude  E=longitude  F=qris
-// G=created_at  H=modified_at  I=creator  J=latest_editor  K=status (1=active, 0=deleted)
+// G=created_at  H=modified_at  I=creator  J=latest_editor  K=status (1=active, 2=pending, 0=deleted)
+// L=ai_decision (approve/review)  M=ai_reasons  N=ai_model — empty when AI review was off
 
 function mapRow(row: unknown[]) {
   return {
@@ -49,10 +50,24 @@ function mapRow(row: unknown[]) {
     creator: (row[8] ?? '') as string,
     latest_editor: (row[9] ?? '') as string,
     status: (row[10] ?? '1') as string,
+    ai_decision: (row[11] ?? '') as string,
+    ai_reasons: (row[12] ?? '') as string,
+    ai_model: (row[13] ?? '') as string,
   }
 }
 
 export type Location = ReturnType<typeof mapRow>
+
+/** Drops moderation details, which would help someone tune a fake submission. */
+export function withoutAiReview<T extends object>(location: T) {
+  const {
+    ai_decision: _d,
+    ai_reasons: _r,
+    ai_model: _m,
+    ...rest
+  } = location as T & Partial<Pick<Location, 'ai_decision' | 'ai_reasons' | 'ai_model'>>
+  return rest as Omit<T, 'ai_decision' | 'ai_reasons' | 'ai_model'>
+}
 
 // Uncached read — use this on write paths, where a decision is made from the
 // current row and stale data would corrupt the write.
@@ -60,7 +75,7 @@ export async function fetchLocations(): Promise<Location[]> {
   const sheets = getSheets()
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: spreadsheetId(),
-    range: 'A2:K',
+    range: 'A2:N',
   })
 
   return (res.data.values ?? []).map(mapRow).filter((loc) => loc.id && loc.status === '1')
@@ -103,11 +118,14 @@ export async function addLocation(data: {
   qris: string
   creator: string
   status?: string
+  latestEditor?: string
+  ai?: { decision: string; reasons: string[]; model: string }
 }) {
   const sheets = getSheets()
   const id = crypto.randomUUID()
   const now = new Date().toISOString()
   const status = data.status ?? '1'
+  const latestEditor = data.latestEditor ?? ''
 
   await sheets.spreadsheets.values.append({
     spreadsheetId: spreadsheetId(),
@@ -125,8 +143,9 @@ export async function addLocation(data: {
           now,
           '',
           data.creator,
-          '',
+          latestEditor,
           status,
+          ...(data.ai ? [data.ai.decision, data.ai.reasons.join('\n'), data.ai.model] : []),
         ],
       ],
     },
@@ -144,7 +163,7 @@ export async function addLocation(data: {
     created_at: now,
     modified_at: '',
     creator: data.creator,
-    latest_editor: '',
+    latest_editor: latestEditor,
     status,
   }
 }
@@ -200,7 +219,7 @@ export async function getAdminLocations() {
   const sheets = getSheets()
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: spreadsheetId(),
-    range: 'A2:K',
+    range: 'A2:N',
   })
 
   return (res.data.values ?? []).map(mapRow).filter((loc) => loc.id)
