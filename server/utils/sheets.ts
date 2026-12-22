@@ -32,9 +32,10 @@ async function findRowIndex(id: string): Promise<number> {
   return idx
 }
 
-// Sheet columns A–K:
+// Sheet columns A–N:
 // A=id  B=name  C=description  D=latitude  E=longitude  F=qris
-// G=created_at  H=modified_at  I=creator  J=latest_editor  K=status (1=active, 0=deleted)
+// G=created_at  H=modified_at  I=creator  J=latest_editor  K=status (1=active, 2=pending, 0=deleted)
+// L=ai_decision (approve/review)  M=ai_reasons  N=ai_model — empty when AI review was off
 
 function mapRow(row: unknown[]) {
   return {
@@ -49,10 +50,24 @@ function mapRow(row: unknown[]) {
     creator: (row[8] ?? '') as string,
     latest_editor: (row[9] ?? '') as string,
     status: (row[10] ?? '1') as string,
+    ai_decision: (row[11] ?? '') as string,
+    ai_reasons: (row[12] ?? '') as string,
+    ai_model: (row[13] ?? '') as string,
   }
 }
 
 export type Location = ReturnType<typeof mapRow>
+
+/** Drops moderation details, which would help someone tune a fake submission. */
+export function withoutAiReview<T extends object>(location: T) {
+  const {
+    ai_decision: _d,
+    ai_reasons: _r,
+    ai_model: _m,
+    ...rest
+  } = location as T & Partial<Pick<Location, 'ai_decision' | 'ai_reasons' | 'ai_model'>>
+  return rest as Omit<T, 'ai_decision' | 'ai_reasons' | 'ai_model'>
+}
 
 // Uncached read — use this on write paths, where a decision is made from the
 // current row and stale data would corrupt the write.
@@ -60,7 +75,7 @@ export async function fetchLocations(): Promise<Location[]> {
   const sheets = getSheets()
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: spreadsheetId(),
-    range: 'A2:K',
+    range: 'A2:N',
   })
 
   return (res.data.values ?? []).map(mapRow).filter((loc) => loc.id && loc.status === '1')
@@ -95,6 +110,17 @@ export function getLocations(): Promise<Location[]> {
   return promise
 }
 
+export interface AiReviewRecord {
+  decision: string
+  reasons: string[]
+  model: string
+}
+
+/** Cell values for columns L–N. */
+function aiReviewCells(ai: AiReviewRecord): [string, string, string] {
+  return [ai.decision, ai.reasons.join('\n'), ai.model]
+}
+
 export async function addLocation(data: {
   name: string
   description: string
@@ -103,11 +129,14 @@ export async function addLocation(data: {
   qris: string
   creator: string
   status?: string
+  latestEditor?: string
+  ai?: AiReviewRecord
 }) {
   const sheets = getSheets()
   const id = crypto.randomUUID()
   const now = new Date().toISOString()
   const status = data.status ?? '1'
+  const latestEditor = data.latestEditor ?? ''
 
   await sheets.spreadsheets.values.append({
     spreadsheetId: spreadsheetId(),
@@ -125,8 +154,9 @@ export async function addLocation(data: {
           now,
           '',
           data.creator,
-          '',
+          latestEditor,
           status,
+          ...(data.ai ? aiReviewCells(data.ai) : []),
         ],
       ],
     },
@@ -144,7 +174,7 @@ export async function addLocation(data: {
     created_at: now,
     modified_at: '',
     creator: data.creator,
-    latest_editor: '',
+    latest_editor: latestEditor,
     status,
   }
 }
@@ -200,7 +230,7 @@ export async function getAdminLocations() {
   const sheets = getSheets()
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: spreadsheetId(),
-    range: 'A2:K',
+    range: 'A2:N',
   })
 
   return (res.data.values ?? []).map(mapRow).filter((loc) => loc.id)
@@ -225,6 +255,39 @@ export async function updateLocationStatus(id: string, status: string, latestEdi
   })
 
   invalidateLocations()
+}
+
+/** Records an AI review, and publishes the location when `approvedBy` is given. */
+export async function saveAiReview(id: string, ai: AiReviewRecord, approvedBy?: string) {
+  const sheets = getSheets()
+  const rowIdx = await findRowIndex(id)
+  const sheetRow = rowIdx + 1
+  const now = new Date().toISOString()
+  const cells = aiReviewCells(ai)
+
+  const data: { range: string; values: string[][] }[] = [
+    { range: `L${sheetRow}:N${sheetRow}`, values: [cells] },
+  ]
+  if (approvedBy) {
+    data.push(
+      { range: `H${sheetRow}`, values: [[now]] },
+      { range: `J${sheetRow}:K${sheetRow}`, values: [[approvedBy, '1']] },
+    )
+  }
+
+  await sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId: spreadsheetId(),
+    requestBody: { valueInputOption: 'RAW', data },
+  })
+
+  invalidateLocations()
+
+  return {
+    ai_decision: cells[0],
+    ai_reasons: cells[1],
+    ai_model: cells[2],
+    ...(approvedBy ? { status: '1', latest_editor: approvedBy, modified_at: now } : {}),
+  }
 }
 
 export async function deleteLocation(id: string) {

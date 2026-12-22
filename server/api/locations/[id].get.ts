@@ -1,4 +1,4 @@
-import { getLocations } from '../../utils/sheets'
+import { getLocations, withoutAiReview } from '../../utils/sheets'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -17,5 +17,5 @@ export default defineEventHandler(async (event) => {
   )
 
   const { creator: _c, latest_editor: _le, ...publicLocation } = location
-  return publicLocation
+  return withoutAiReview(publicLocation)
 })

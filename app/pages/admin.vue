@@ -19,6 +19,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1">
+          <AiSettingsPopover :settings="aiSettings" />
           <IconButton size="sm" :title="isDark ? 'Light mode' : 'Dark mode'" @click="toggleTheme">
             <Icon :name="isDark ? 'material-symbols:light-mode' : 'material-symbols:dark-mode'" />
           </IconButton>
@@ -148,13 +149,45 @@
 
               <!-- Status -->
               <TableCell>
-                <Badge :color="statusColor(loc.status)" pill>{{ statusLabel(loc.status) }}</Badge>
+                <!-- Keyed because Badge only reads its color once -->
+                <Badge :key="loc.status" :color="statusColor(loc.status)" pill>{{
+                  statusLabel(loc.status)
+                }}</Badge>
+                <div v-if="loc.ai_decision">
+                  <AiReviewPopover
+                    :decision="loc.ai_decision"
+                    :reasons="loc.ai_reasons"
+                    :model="loc.ai_model"
+                  />
+                </div>
               </TableCell>
 
               <!-- Aksi -->
               <TableCell>
                 <div class="flex items-center gap-2">
-                  <Button variant="secondary" size="sm" @click="openModal(loc)">Ubah status</Button>
+                  <Button
+                    v-if="loc.status === '2' && aiSettings && aiSettings.mode !== 'off'"
+                    variant="secondary"
+                    size="sm"
+                    :disabled="!!reviewingId"
+                    title="Periksa ulang submission ini dengan AI"
+                    @click="reviewWithAi(loc)"
+                  >
+                    <Icon
+                      v-if="reviewingId === loc.id"
+                      name="material-symbols:progress-activity"
+                      class="animate-spin"
+                    />
+                    {{ reviewingId === loc.id ? 'Memeriksa...' : 'Cek AI' }}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    :disabled="reviewingId === loc.id"
+                    @click="openModal(loc)"
+                  >
+                    Ubah status
+                  </Button>
                   <Button
                     v-if="loc.status === '0'"
                     variant="danger"
@@ -255,6 +288,7 @@
 </template>
 
 <script setup lang="ts">
+import type { AiSettings } from '~/types'
 import { Dialog } from '~/components/ui/dialog'
 import { Drawer } from '~/components/ui/drawer'
 import { Input } from '~/components/ui/input'
@@ -291,12 +325,17 @@ interface AdminLocation {
   creator: string
   latest_editor: string
   status: string
+  ai_decision: string
+  ai_reasons: string
+  ai_model: string
   _qris?: ReturnType<typeof parseQris>
 }
 
 const { data, pending, error, refresh } = await useFetch<AdminLocation[]>('/api/admin/locations', {
   transform: (rows) => rows.map((r) => ({ ...r, _qris: parseQris(r.qris) })),
 })
+
+const { data: aiSettings } = await useFetch<AiSettings>('/api/admin/ai')
 
 const search = ref('')
 const statusFilter = ref<string>('all')
@@ -406,6 +445,30 @@ async function applyStatus(status: string) {
   } finally {
     modalUpdating.value = false
     modalPending.value = null
+  }
+}
+
+// AI review — one at a time, so results can't be mixed up
+const reviewingId = ref<string | null>(null)
+
+async function reviewWithAi(loc: AdminLocation) {
+  reviewingId.value = loc.id
+  try {
+    const result = await $fetch<Partial<AdminLocation>>(`/api/admin/locations/${loc.id}/review`, {
+      method: 'POST',
+    })
+    data.value = data.value?.map((l) => (l.id === loc.id ? { ...l, ...result } : l))
+    if (result.status === '1') {
+      showToast(`"${loc.name}" disetujui oleh AI.`, 'success')
+    } else if (result.ai_decision === 'approve') {
+      showToast('AI setuju, tetapi mode shadow aktif — setujui secara manual.', 'info')
+    } else {
+      showToast('AI belum bisa menyetujui — periksa secara manual.', 'info')
+    }
+  } catch (e: any) {
+    showToast(e?.data?.message ?? 'Gagal menjalankan review AI. Coba lagi.', 'error')
+  } finally {
+    reviewingId.value = null
   }
 }
 

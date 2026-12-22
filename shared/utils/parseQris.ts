@@ -105,3 +105,21 @@ export function parseQris(qris: string): QrisInfo | null {
     return null
   }
 }
+
+/**
+ * Verifies the QRIS checksum: tag 63 is always last and holds a CRC-16/CCITT-FALSE
+ * of everything before its value (including the "6304" tag + length itself).
+ */
+export function hasValidQrisCrc(qris: string): boolean {
+  const match = /^(.*6304)([0-9A-F]{4})$/is.exec(qris.trim())
+  if (!match) return false
+
+  let crc = 0xffff
+  for (const byte of new TextEncoder().encode(match[1])) {
+    crc ^= byte << 8
+    for (let i = 0; i < 8; i++) {
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff
+    }
+  }
+  return crc === parseInt(match[2]!, 16)
+}

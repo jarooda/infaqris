@@ -16,3 +16,14 @@ export type LocationInput = Pick<
   QrisLocation,
   'name' | 'description' | 'latitude' | 'longitude' | 'qris'
 >
+
+/** Response of /api/admin/ai. */
+export interface AiSettings {
+  mode: 'off' | 'shadow' | 'on'
+  provider: string
+  model: string
+  dailyLimit: number
+  notifyApprovals: boolean
+  /** Set when the provider or its key is misconfigured. */
+  error: string
+}

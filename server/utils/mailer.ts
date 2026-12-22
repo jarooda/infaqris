@@ -1,13 +1,29 @@
 import nodemailer from 'nodemailer'
+import { parseQris } from '#shared/utils/parseQris'
+import type { ReviewResult } from './review'
 
-export interface PendingLocationPayload {
+export interface ReviewedLocationPayload {
   id: string
   name: string
   description: string
   latitude: number
   longitude: number
+  qris: string
   creator: string
   created_at: string
+}
+
+const DEFAULT_SITE_URL = 'https://infaqris.jaluwibowo.id'
+
+// Submitted text ends up in HTML emails — without this, a submission could inject
+// links or markup into the message an admin uses to approve it.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function spreadsheetUrl(): string | null {
@@ -62,7 +78,11 @@ function tableRow(label: string, valueHtml: string, isLast: boolean): string {
         </tr>`
 }
 
-export async function sendPendingNotification(location: PendingLocationPayload): Promise<void> {
+/** Tells the admin about a submission: either awaiting approval, or already published by AI. */
+export async function sendAdminReviewNotification(
+  location: ReviewedLocationPayload,
+  review: ReviewResult,
+): Promise<void> {
   const { SMTP_EMAIL, RECIPIENT_EMAIL } = process.env
 
   const transporter = createTransporter()
@@ -71,26 +91,54 @@ export async function sendPendingNotification(location: PendingLocationPayload):
     return
   }
 
-  const mapsUrl = `https://www.google.com/maps?q=${location.latitude},${location.longitude}`
+  const { latitude, longitude } = location
+  const pinUrl = `https://www.google.com/maps?q=${latitude},${longitude}`
+  const searchUrl = `https://www.google.com/maps/search/${encodeURIComponent(location.name)}/@${latitude},${longitude},18z`
+  const adminUrl = `${(process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')}/admin`
+  const link = (url: string, text: string) =>
+    `<a href="${escapeHtml(url)}" style="color:#157053">${text}</a>`
+
+  const qris = parseQris(location.qris)
+  const mcc = [qris?.mcc, qris?.mccLabel].filter(Boolean).join(' · ')
+  const verdict = review.approved
+    ? 'Disetujui otomatis'
+    : review.decision === 'approve'
+      ? 'AI akan menyetujui (mode shadow)'
+      : 'Perlu dicek manual'
+  const reasons = review.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join('')
 
   await transporter.sendMail({
     from: `"InfaQRIS Bot" <${SMTP_EMAIL}>`,
     to: RECIPIENT_EMAIL,
-    subject: `[InfaQRIS] Submission baru menunggu persetujuan: ${location.name}`,
+    subject: review.approved
+      ? `[InfaQRIS] Disetujui otomatis oleh AI: ${location.name}`
+      : `[InfaQRIS] Submission baru menunggu persetujuan: ${location.name}`,
     html: emailLayout(`
-      <h2 style="margin:0 0 16px;color:#161b18;font-size:20px">📋 Submission baru</h2>
+      <h2 style="margin:0 0 16px;color:#161b18;font-size:20px">${review.approved ? '🤖 Disetujui otomatis oleh AI' : '📋 Submission baru'}</h2>
+      <div style="margin:0 0 16px;padding:12px 16px;background:#f3f5f3;border-radius:12px;font-size:14px;color:#161b18">
+        <strong>${verdict}</strong>
+        <ul style="margin:8px 0 0;padding-left:20px;color:#5a655f">${reasons}</ul>
+      </div>
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;font-size:14px">
         ${tableRow('ID', `<code style="font-size:12px;background:#e8ebe8;padding:2px 6px;border-radius:4px;font-family:${FONT_MONO}">${location.id}</code>`, false)}
-        ${tableRow('Nama', `<strong>${location.name}</strong>`, false)}
-        ${tableRow('Deskripsi', location.description || '—', false)}
-        ${tableRow('Koordinat', `<a href="${mapsUrl}" style="color:#157053">${location.latitude}, ${location.longitude}</a>`, false)}
-        ${tableRow('Dikirim oleh', location.creator, false)}
+        ${tableRow('Nama', `<strong>${escapeHtml(location.name)}</strong>`, false)}
+        ${tableRow('Deskripsi', escapeHtml(location.description) || '—', false)}
+        ${tableRow('Merchant QRIS', escapeHtml(qris?.merchantName ?? '') || '—', false)}
+        ${tableRow('Kota QRIS', escapeHtml(qris?.city ?? '') || '—', false)}
+        ${tableRow('NMID', escapeHtml(qris?.merchantId ?? '') || '—', false)}
+        ${tableRow('MCC', escapeHtml(mcc) || '—', false)}
+        ${tableRow('Koordinat', `${link(pinUrl, `${latitude}, ${longitude}`)}<br>${link(searchUrl, 'Cari nama ini di Google Maps')}`, false)}
+        ${tableRow('Dikirim oleh', escapeHtml(location.creator), false)}
         ${tableRow('Waktu', new Date(location.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), true)}
       </table>
       <hr style="margin:16px 0;border:none;border-top:1px solid #e6e9e6">
-      <p style="font-size:13px;color:#8a948f">
-        Untuk menyetujui, ubah kolom <strong>status</strong> dari <code>2</code> ke <code>1</code>
-        di Google Sheet.<br>Untuk menolak, ubah ke <code>0</code>.
+      <p style="margin:0 0 12px;font-size:13px;color:#8a948f">
+        ${review.approved ? 'Sudah tampil di peta. Jika keliru, tolak dari halaman admin.' : 'Setujui atau tolak dari halaman admin.'}
+      </p>
+      <p style="margin:0">
+        <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#157053;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:12px;font-size:14px">
+          Buka halaman admin
+        </a>
       </p>
     `),
   })
@@ -125,7 +173,7 @@ export async function sendSubmissionConfirmation(
         <em style="color:#8a948f">Your QRIS submission has been received and will be reviewed shortly.</em>
       </p>
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;font-size:14px">
-        ${tableRow('Nama', `<strong>${payload.name}</strong>`, false)}
+        ${tableRow('Nama', `<strong>${escapeHtml(payload.name)}</strong>`, false)}
         ${tableRow(
           'Status',
           `<span style="display:inline-block;background:#fdf3e0;color:#b45309;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px">Menunggu persetujuan</span>`,
@@ -191,8 +239,8 @@ export async function sendLocationApprovedNotification(
         <em style="color:#8a948f">Your QRIS submission has been approved and now appears on the InfaQRIS map.</em>
       </p>
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;font-size:14px">
-        ${tableRow('Nama', `<strong>${payload.name}</strong>`, false)}
-        ${tableRow('Deskripsi', payload.description || '—', false)}
+        ${tableRow('Nama', `<strong>${escapeHtml(payload.name)}</strong>`, false)}
+        ${tableRow('Deskripsi', escapeHtml(payload.description) || '—', false)}
         ${tableRow('Koordinat', `<a href="${mapsUrl}" style="color:#157053">${payload.latitude}, ${payload.longitude}</a>`, true)}
       </table>
       <hr style="margin:16px 0;border:none;border-top:1px solid #e6e9e6">
@@ -226,9 +274,9 @@ export async function sendLocationRejectedNotification(
     html: emailLayout(`
       <h2 style="margin:0 0 16px;color:#161b18;font-size:20px">🚫 Submission ditolak</h2>
       <p style="margin:0 0 16px;font-size:14px;color:#5a655f">
-        Submission QRIS kamu <strong style="color:#161b18">"${payload.name}"</strong> ditolak oleh admin dan
+        Submission QRIS kamu <strong style="color:#161b18">"${escapeHtml(payload.name)}"</strong> ditolak oleh admin dan
         tidak akan tampil di peta InfaQRIS.<br>
-        <em style="color:#8a948f">Your QRIS submission "${payload.name}" was rejected by an admin
+        <em style="color:#8a948f">Your QRIS submission "${escapeHtml(payload.name)}" was rejected by an admin
         and won't appear on the InfaQRIS map.</em>
       </p>
       <hr style="margin:16px 0;border:none;border-top:1px solid #e6e9e6">
@@ -271,8 +319,8 @@ export async function sendLocationUpdatedNotification(
         <em style="color:#8a948f">An admin updated your QRIS submission.</em>
       </p>
       <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;font-size:14px">
-        ${tableRow('Nama', `<strong>${payload.name}</strong>`, false)}
-        ${tableRow('Deskripsi', payload.description || '—', false)}
+        ${tableRow('Nama', `<strong>${escapeHtml(payload.name)}</strong>`, false)}
+        ${tableRow('Deskripsi', escapeHtml(payload.description) || '—', false)}
         ${tableRow('Koordinat', `<a href="${mapsUrl}" style="color:#157053">${payload.latitude}, ${payload.longitude}</a>`, true)}
       </table>
       <hr style="margin:16px 0;border:none;border-top:1px solid #e6e9e6">
@@ -306,9 +354,9 @@ export async function sendLocationDeletedNotification(
     html: emailLayout(`
       <h2 style="margin:0 0 16px;color:#161b18;font-size:20px">🗑️ Submission dihapus</h2>
       <p style="margin:0 0 16px;font-size:14px;color:#5a655f">
-        Submission QRIS kamu <strong style="color:#161b18">"${payload.name}"</strong> telah dihapus oleh admin dan
+        Submission QRIS kamu <strong style="color:#161b18">"${escapeHtml(payload.name)}"</strong> telah dihapus oleh admin dan
         tidak lagi tampil di peta InfaQRIS.<br>
-        <em style="color:#8a948f">Your QRIS submission "${payload.name}" was removed by an admin
+        <em style="color:#8a948f">Your QRIS submission "${escapeHtml(payload.name)}" was removed by an admin
         and no longer appears on the InfaQRIS map.</em>
       </p>
       <hr style="margin:16px 0;border:none;border-top:1px solid #e6e9e6">

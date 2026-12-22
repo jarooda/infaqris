@@ -154,15 +154,15 @@ const faqs: FaqItem[] = [
     id: 'contribute',
     question:
       'Bagaimana cara menambah lokasi QRIS yang belum ada di peta? <em class="font-normal text-(--text-tertiary)">/ How do I add a missing QRIS location?</em>',
-    answer: `Login dengan akun Google, lalu klik tombol "+" di pojok kanan bawah peta. Ikuti langkah-langkahnya: scan kode QR → isi nama dan deskripsi → tandai lokasi di peta → simpan. Kiriman Anda akan masuk ke antrian moderasi dan muncul di peta setelah disetujui oleh admin.
-      <em class="text-(--text-tertiary)"> / Sign in with Google, then tap the "+" button at the bottom-right of the map. Follow the steps: scan the QR code → enter name and description → pin the location on the map → save. Your submission will enter a moderation queue and appear on the map once approved by an admin.</em>`,
+    answer: `Login dengan akun Google, lalu klik tombol "+" di pojok kanan bawah peta. Ikuti langkah-langkahnya: scan kode QR → isi nama dan deskripsi → tandai lokasi di peta → simpan. Kiriman Anda akan diperiksa dan muncul di peta setelah disetujui.
+      <em class="text-(--text-tertiary)"> / Sign in with Google, then tap the "+" button at the bottom-right of the map. Follow the steps: scan the QR code → enter name and description → pin the location on the map → save. Your submission will be checked and appear on the map once approved.</em>`,
   },
   {
     id: 'moderation',
     question:
       'Bagaimana proses moderasi kiriman baru? <em class="font-normal text-(--text-tertiary)">/ How does moderation work for new submissions?</em>',
-    answer: `Setiap kiriman dari pengguna biasa tidak langsung muncul di peta — kiriman masuk ke status pending dan ditinjau oleh admin terlebih dahulu. Jika disetujui, entri langsung tampil di peta untuk semua pengguna. Selama menunggu, Anda dapat melihat kiriman sendiri dengan label "Menunggu persetujuan admin". Proses ini menjaga kualitas data dan mencegah penyalahgunaan.
-      <em class="text-(--text-tertiary)"> / Every submission from a regular user doesn't go live immediately — it enters a pending state and is reviewed by an admin first. Once approved, the entry appears on the map for all users. While waiting, you can see your own submission labeled "Pending admin approval". This process maintains data quality and prevents misuse.</em>`,
+    answer: `Setiap kiriman dari pengguna biasa diperiksa terlebih dahulu: keabsahan QRIS, duplikat, dan keberadaan masjid di lokasi tersebut. AI dapat membantu mencocokkan nama merchant QRIS dengan nama masjid, dan kiriman yang jelas cocok dapat disetujui otomatis. Selain itu, kiriman masuk ke status pending dan ditinjau oleh admin — AI tidak pernah menolak kiriman. Jika disetujui, entri langsung tampil di peta untuk semua pengguna. Selama menunggu, Anda dapat melihat kiriman sendiri dengan label "Menunggu persetujuan admin". Proses ini menjaga kualitas data dan mencegah penyalahgunaan.
+      <em class="text-(--text-tertiary)"> / Every submission from a regular user is checked first: whether the QRIS is valid, whether it is a duplicate, and whether there is a mosque at that location. AI may help match the QRIS merchant name to the mosque name, and clear matches can be approved automatically. Everything else enters a pending state and is reviewed by an admin — AI never rejects a submission. Once approved, the entry appears on the map for all users. While waiting, you can see your own submission labeled "Pending admin approval". This process maintains data quality and prevents misuse.</em>`,
   },
   {
     id: 'offline',
