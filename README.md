@@ -88,6 +88,8 @@ Optional settings for AI review of submissions:
 | `AI_NOTIFY_APPROVED` | Set to `false` to stop emails about automatic approvals                                  |
 | `SITE_URL`           | Base URL for links in admin emails (default: the live site)                              |
 
+Admins can run the review again on a pending submission with the "Cek AI" button in `/admin`.
+
 When AI review is not `off`, decisions are written to sheet columns L–N (`ai_decision`,
 `ai_reasons`, `ai_model`). Make sure the published public sheet does not include them.
 

@@ -110,6 +110,17 @@ export function getLocations(): Promise<Location[]> {
   return promise
 }
 
+export interface AiReviewRecord {
+  decision: string
+  reasons: string[]
+  model: string
+}
+
+/** Cell values for columns L–N. */
+function aiReviewCells(ai: AiReviewRecord): [string, string, string] {
+  return [ai.decision, ai.reasons.join('\n'), ai.model]
+}
+
 export async function addLocation(data: {
   name: string
   description: string
@@ -119,7 +130,7 @@ export async function addLocation(data: {
   creator: string
   status?: string
   latestEditor?: string
-  ai?: { decision: string; reasons: string[]; model: string }
+  ai?: AiReviewRecord
 }) {
   const sheets = getSheets()
   const id = crypto.randomUUID()
@@ -145,7 +156,7 @@ export async function addLocation(data: {
           data.creator,
           latestEditor,
           status,
-          ...(data.ai ? [data.ai.decision, data.ai.reasons.join('\n'), data.ai.model] : []),
+          ...(data.ai ? aiReviewCells(data.ai) : []),
         ],
       ],
     },
@@ -244,6 +255,39 @@ export async function updateLocationStatus(id: string, status: string, latestEdi
   })
 
   invalidateLocations()
+}
+
+/** Records an AI review, and publishes the location when `approvedBy` is given. */
+export async function saveAiReview(id: string, ai: AiReviewRecord, approvedBy?: string) {
+  const sheets = getSheets()
+  const rowIdx = await findRowIndex(id)
+  const sheetRow = rowIdx + 1
+  const now = new Date().toISOString()
+  const cells = aiReviewCells(ai)
+
+  const data: { range: string; values: string[][] }[] = [
+    { range: `L${sheetRow}:N${sheetRow}`, values: [cells] },
+  ]
+  if (approvedBy) {
+    data.push(
+      { range: `H${sheetRow}`, values: [[now]] },
+      { range: `J${sheetRow}:K${sheetRow}`, values: [[approvedBy, '1']] },
+    )
+  }
+
+  await sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId: spreadsheetId(),
+    requestBody: { valueInputOption: 'RAW', data },
+  })
+
+  invalidateLocations()
+
+  return {
+    ai_decision: cells[0],
+    ai_reasons: cells[1],
+    ai_model: cells[2],
+    ...(approvedBy ? { status: '1', latest_editor: approvedBy, modified_at: now } : {}),
+  }
 }
 
 export async function deleteLocation(id: string) {

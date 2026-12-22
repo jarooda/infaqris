@@ -35,7 +35,7 @@ export const AI_EDITOR = 'InfaQRIS AI'
 export const AI_TIMEOUT_MS = 10_000
 
 /** AI approvals allowed per contributor in any 24-hour window. */
-export const AI_DAILY_APPROVAL_LIMIT = 3
+export const AI_DAILY_APPROVAL_LIMIT = 5
 
 export function getAiReviewMode(): AiReviewMode {
   const mode = process.env.AI_REVIEW_MODE?.trim().toLowerCase()
@@ -56,6 +56,7 @@ export function getAiConfig() {
   if (!apiKey) throw new Error(`${provider.apiKeyEnv} not configured`)
 
   return {
+    provider: name,
     baseUrl: provider.baseUrl,
     apiKey,
     model: process.env.AI_MODEL?.trim() || provider.defaultModel,
