@@ -58,8 +58,19 @@
         </NuxtLink>
       </Alert>
 
-      <Field :label="$t('form.name')" required html-for="add-name">
-        <Input id="add-name" v-model="form.name" type="text" maxlength="100" disabled />
+      <Field
+        :label="$t('form.name')"
+        :hint="parsedQris?.merchantName ? $t('form.nameHint') : ''"
+        required
+        html-for="add-name"
+      >
+        <Input
+          id="add-name"
+          v-model="form.name"
+          type="text"
+          maxlength="100"
+          :disabled="!!parsedQris?.merchantName"
+        />
       </Field>
       <Field :label="$t('form.description')" html-for="add-desc">
         <Textarea

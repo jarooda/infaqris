@@ -121,6 +121,7 @@
     "captured": "Kode QRIS terbaca",
     "qrisInfo": "Info QRIS",
     "name": "Nama",
+    "nameHint": "Diambil dari QRIS, jadi tidak bisa diubah.",
     "description": "Deskripsi",
     "descriptionPlaceholder": "Deskripsi (opsional)...",
     "location": "Lokasi",

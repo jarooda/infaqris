@@ -1,7 +1,7 @@
 <template>
   <Dialog :open="true" :title="$t('form.editTitle')" @close="$emit('close')">
     <div class="space-y-4 pb-2">
-      <Field :label="$t('form.name')" required html-for="edit-name">
+      <Field :label="$t('form.name')" :hint="$t('form.nameHint')" required html-for="edit-name">
         <Input id="edit-name" v-model="form.name" type="text" maxlength="100" disabled />
       </Field>
 

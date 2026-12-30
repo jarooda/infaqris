@@ -121,6 +121,7 @@
     "captured": "QRIS string captured",
     "qrisInfo": "QRIS Info",
     "name": "Name",
+    "nameHint": "Taken from the QRIS, so it can't be changed.",
     "description": "Description",
     "descriptionPlaceholder": "Optional description...",
     "location": "Location",
