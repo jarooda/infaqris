@@ -165,6 +165,24 @@
               <!-- Aksi -->
               <TableCell>
                 <div class="flex items-center gap-2">
+                  <template v-if="loc.status === '2'">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      :disabled="modalUpdating || reviewingId === loc.id"
+                      @click="setStatus(loc, '1')"
+                    >
+                      {{ $t('admin.approve') }}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      :disabled="modalUpdating || reviewingId === loc.id"
+                      @click="setStatus(loc, '0')"
+                    >
+                      {{ $t('admin.reject') }}
+                    </Button>
+                  </template>
                   <Button
                     v-if="loc.status === '2' && aiSettings && aiSettings.mode !== 'off'"
                     variant="secondary"
@@ -181,9 +199,9 @@
                     {{ reviewingId === loc.id ? $t('admin.checking') : $t('admin.checkAi') }}
                   </Button>
                   <Button
+                    v-if="loc.status !== '2'"
                     variant="secondary"
                     size="sm"
-                    :disabled="reviewingId === loc.id"
                     @click="openModal(loc)"
                   >
                     {{ $t('admin.changeStatus') }}
@@ -233,7 +251,7 @@
               : 'border-(--border-default) hover:border-(--border-strong) bg-(--surface-card)'
           "
           :disabled="modalUpdating"
-          @click="applyStatus(opt.value)"
+          @click="setStatus(modalLoc, opt.value)"
         >
           <Icon :name="opt.icon" class="w-4 h-4 shrink-0" :class="opt.iconClass" />
           <div>
@@ -437,14 +455,21 @@ function openModal(loc: AdminLocation) {
   modalLoc.value = loc
 }
 
-async function applyStatus(status: string) {
-  if (!modalLoc.value || modalLoc.value.status === status) return
+const STATUS_TOASTS: Record<string, string> = {
+  '0': 'admin.rejectedToast',
+  '1': 'admin.approvedToast',
+  '2': 'admin.pendingToast',
+}
+
+async function setStatus({ id, name, status: current }: AdminLocation, status: string) {
+  if (current === status) return
   modalUpdating.value = true
   modalPending.value = status
   try {
-    await $fetch(`/api/admin/locations/${modalLoc.value.id}`, { method: 'PATCH', body: { status } })
-    modalLoc.value.status = status
+    await $fetch(`/api/admin/locations/${id}`, { method: 'PATCH', body: { status } })
+    data.value = data.value?.map((l) => (l.id === id ? { ...l, status } : l))
     modalLoc.value = null
+    showToast(t(STATUS_TOASTS[status]!, { name }), 'success')
   } catch {
     showToast(t('admin.statusFailed'), 'error')
   } finally {
