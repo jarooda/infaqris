@@ -254,6 +254,7 @@ function setTileLayer() {
   tileLayer = L.tileLayer(cfg.url, {
     attribution: cfg.attribution,
     maxZoom: cfg.maxZoom,
+    className: cfg.className,
     ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
   }).addTo(map)
 }

@@ -79,6 +79,11 @@ button {
   line-height: var(--target-min);
 }
 
+/* Dark map style: the normal tiles, with lightness flipped and hues kept. */
+.map-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
 /* Tighter collapsibles than the JLDS default. */
 .jl-collapsible--bordered .jl-collapsible__trigger {
   padding: var(--space-2) var(--space-3);

@@ -77,14 +77,6 @@ export default defineNuxtConfig({
             expiration: { maxEntries: 1, maxAgeSeconds: 60 * 60 * 24 * 7 },
           },
         },
-        {
-          urlPattern: /^https:\/\/[a-z]\.basemaps\.cartocdn\.com\/.*/,
-          handler: 'CacheFirst',
-          options: {
-            cacheName: 'map-tiles',
-            expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
-          },
-        },
       ],
     },
     devOptions: {

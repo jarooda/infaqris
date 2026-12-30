@@ -5,6 +5,7 @@ export interface TileConfig {
   attribution: string
   maxZoom: number
   subdomains?: string
+  className?: string
 }
 
 export const MAP_TILE_CONFIGS: Record<MapStyle, TileConfig> = {
@@ -22,11 +23,12 @@ export const MAP_TILE_CONFIGS: Record<MapStyle, TileConfig> = {
     maxZoom: 19,
   },
   dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
-    subdomains: 'abcd',
+    subdomains: 'abc',
+    className: 'map-tiles-dark',
   },
 }
 
