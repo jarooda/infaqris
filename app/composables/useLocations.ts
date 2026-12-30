@@ -12,6 +12,7 @@ import {
 // Module-level shared state — all composable calls share the same refs
 const locations = ref<LocalLocation[]>([])
 const pending = ref(true)
+const loadError = ref(false)
 let _loaded = false
 
 async function loadFromCache() {
@@ -43,8 +44,10 @@ async function fetchFromServer() {
       ...locations.value.filter((l) => pendingIds.has(l.id)),
     ]
     locations.value = merged
+    loadError.value = false
   } catch {
     // Offline — keep cached data as-is
+    loadError.value = true
   }
 }
 
@@ -216,5 +219,5 @@ export const useLocations = () => {
     await fetchFromServer()
   }
 
-  return { locations, pending, addLocation, updateLocation, deleteLocation, refresh }
+  return { locations, pending, loadError, addLocation, updateLocation, deleteLocation, refresh }
 }

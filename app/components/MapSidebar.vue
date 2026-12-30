@@ -140,6 +140,19 @@
         />
       </template>
 
+      <EmptyState
+        v-else-if="loadError && !locations.length"
+        :title="$t('list.loadFailedTitle')"
+        :description="$t('list.loadFailedDescription')"
+      >
+        <template #icon><Icon name="material-symbols:cloud-off" /></template>
+        <template #actions>
+          <Button variant="secondary" size="sm" :disabled="retrying" @click="retry">
+            {{ $t('list.retry') }}
+          </Button>
+        </template>
+      </EmptyState>
+
       <EmptyState v-else :title="$t('list.emptyTitle')" :description="$t('list.emptyDescription')">
         <template #icon><Icon name="material-symbols:map" /></template>
       </EmptyState>
@@ -202,7 +215,7 @@ const props = defineProps<{
 const selectedId = defineModel<string | null>('selectedId')
 const emit = defineEmits<{ login: []; nearest: [] }>()
 
-const { locations, pending } = useLocations()
+const { locations, pending, loadError, refresh } = useLocations()
 const { user, isAdmin, logout } = useAuth()
 const { isDark, toggle: toggleTheme } = useTheme()
 const { canInstall, install: installPwa } = useInstallPwa()
@@ -261,6 +274,13 @@ const filtered = computed(() => {
   }
   return list
 })
+
+const retrying = ref(false)
+async function retry() {
+  retrying.value = true
+  await refresh()
+  retrying.value = false
+}
 
 function select(loc: QrisLocation) {
   selectedId.value = loc.id
