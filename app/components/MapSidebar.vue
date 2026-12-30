@@ -124,7 +124,7 @@
       </Button>
     </div>
 
-    <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-16 md:pb-3 space-y-2">
       <template v-if="pending">
         <Skeleton v-for="n in 5" :key="n" variant="rect" :height="80" :radius="16" />
       </template>
@@ -159,7 +159,7 @@
     </div>
 
     <div
-      class="px-4 py-2 border-t border-(--border-subtle) text-xs text-(--text-tertiary) flex items-center justify-between gap-2"
+      class="pl-4 pr-24 md:pr-4 py-2 border-t border-(--border-subtle) text-xs text-(--text-tertiary) flex flex-wrap items-center justify-between gap-x-2"
     >
       <span>{{ $t('list.count', { shown: filtered.length, total: locations?.length ?? 0 }) }}</span>
       <div class="flex items-center gap-2 shrink-0">
