@@ -67,6 +67,18 @@ button {
   box-shadow: var(--elevation-modal);
 }
 
+/* Finger-sized map buttons: ours and Leaflet's zoom. */
+.map-ctrl-btn {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+}
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  width: var(--target-min);
+  height: var(--target-min);
+  line-height: var(--target-min);
+}
+
 /* Tighter collapsibles than the JLDS default. */
 .jl-collapsible--bordered .jl-collapsible__trigger {
   padding: var(--space-2) var(--space-3);
