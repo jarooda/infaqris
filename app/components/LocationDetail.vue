@@ -78,8 +78,16 @@
       </Alert>
 
       <!-- QR Code (hidden for pending entries, and gated behind a trust prompt on MCC mismatch) -->
-      <div v-if="showQr" class="flex flex-col items-center py-4 bg-(--surface-sunken) rounded-xl">
+      <div
+        v-if="showQr"
+        class="flex flex-col items-center gap-3 py-4 px-4 bg-(--surface-sunken) rounded-xl text-center"
+      >
         <canvas ref="qrCanvas" class="rounded-lg" />
+        <Button variant="primary" @click="saveQr">
+          <template #icon><Icon name="material-symbols:download" /></template>
+          {{ $t('detail.saveQr') }}
+        </Button>
+        <p class="text-xs text-(--text-secondary)">{{ $t('detail.saveQrHint') }}</p>
       </div>
       <!-- MCC mismatch: warn, then gate the QR behind a trust prompt -->
       <template v-else-if="!isPending && hasMccMismatch">
@@ -300,6 +308,43 @@ async function renderQr() {
       margin: 2,
       errorCorrectionLevel: 'M',
     })
+  }
+}
+
+// Donors can't scan the screen of the phone they pay with, so they need the QR as an image.
+async function saveQr() {
+  const name = `QRIS ${props.location.name.replace(/[\\/:*?"<>|]/g, '-')}.png`
+  try {
+    const canvas = document.createElement('canvas')
+    await QRCode.toCanvas(canvas, props.location.qris, {
+      width: 1024,
+      margin: 4,
+      errorCorrectionLevel: 'M',
+    })
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No image'))), 'image/png'),
+    )
+
+    // On iOS a download lands in Files, but payment apps read Photos. iPads report as Mac.
+    const isIos =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    const files = [new File([blob], name, { type: 'image/png' })]
+    if (isIos && navigator.canShare?.({ files })) {
+      await navigator.share({ files })
+      return
+    }
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    showToast(t('detail.qrSaved'), 'success')
+  } catch (e: any) {
+    if (e?.name === 'AbortError') return // share sheet closed
+    showToast(t('detail.saveQrFailed'), 'error')
   }
 }
 
