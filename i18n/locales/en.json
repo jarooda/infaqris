@@ -69,6 +69,7 @@
   },
   "detail": {
     "share": "Share",
+    "directions": "Directions",
     "shareVia": "Share via {app}",
     "shareText": "Give zakat & infaq to {name} with QRIS! Scan the QRIS here:",
     "copyLink": "Copy link",

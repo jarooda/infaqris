@@ -19,16 +19,16 @@
         </IconButton>
       </div>
 
-      <!-- Coordinate (left) & share (right) -->
+      <!-- Directions (left) & share (right) -->
       <div class="flex items-center justify-between gap-2">
         <a
-          :href="`https://www.google.com/maps?q=${location.latitude},${location.longitude}`"
+          :href="`https://www.google.com/maps/dir/?api=1&destination=${location.latitude},${location.longitude}`"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-xs text-(--text-tertiary) hover:text-(--accent) transition-colors inline-flex items-center gap-1 min-w-0"
+          class="jl-btn jl-btn--secondary jl-btn--sm"
         >
-          <Icon name="material-symbols:location-on-outline" class="w-3 h-3 shrink-0" />
-          {{ location.latitude.toFixed(6) }}, {{ location.longitude.toFixed(6) }}
+          <Icon name="material-symbols:directions-outline" />
+          <span>{{ $t('detail.directions') }}</span>
         </a>
         <DropdownMenu align="end">
           <template #trigger>

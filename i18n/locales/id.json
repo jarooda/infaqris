@@ -69,6 +69,7 @@
   },
   "detail": {
     "share": "Bagikan",
+    "directions": "Petunjuk arah",
     "shareVia": "Bagikan lewat {app}",
     "shareText": "Yuk zakat & infaq di {name} lewat QRIS! Scan QRIS-nya di sini:",
     "copyLink": "Salin tautan",
