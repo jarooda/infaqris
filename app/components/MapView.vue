@@ -293,6 +293,10 @@ function syncMarkers() {
         })
         .bindTooltip(loc.name)
       marker.on('click', () => emit('markerClick', loc))
+      // Set on every add: clustering recreates the element.
+      marker.on('add', () =>
+        marker.getElement()?.setAttribute('aria-label', String(marker.getTooltip()?.getContent())),
+      )
       clusterGroup!.addLayer(marker)
       markers.set(loc.id, marker)
     }
