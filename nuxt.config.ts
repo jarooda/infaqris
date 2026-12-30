@@ -20,6 +20,16 @@ export default defineNuxtConfig({
   // them out of Nuxt's component auto-import (avoids duplicate-name warnings).
   components: [{ path: '~/components', ignore: ['**/ui/**'] }],
   css: ['./app/assets/css/main.css'],
+  app: {
+    head: {
+      script: [
+        {
+          // Runs before the first paint. Keep in step with app/composables/useTheme.ts
+          innerHTML: `try{var s=localStorage.getItem('theme');if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches)){var r=document.documentElement;r.classList.add('dark');r.setAttribute('data-theme','dark')}}catch(e){}`,
+        },
+      ],
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
