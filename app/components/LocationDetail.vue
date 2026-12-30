@@ -4,7 +4,9 @@
       <!-- Header -->
       <div class="flex items-start justify-between">
         <div class="flex-1 min-w-0">
-          <h2 class="text-xl font-bold text-(--text-primary) truncate">{{ location.name }}</h2>
+          <h2 class="text-xl font-bold text-(--text-primary) truncate">
+            {{ titleCase(location.name) }}
+          </h2>
           <p v-if="location.description" class="text-sm text-(--text-secondary) mt-1">
             {{ location.description }}
           </p>
@@ -248,7 +250,7 @@ const deleting = ref(false)
 const deleteError = ref('')
 useModalFocus(
   () => true,
-  () => props.location.name,
+  () => titleCase(props.location.name),
 )
 useModalFocus(
   () => confirmingDelete.value,
