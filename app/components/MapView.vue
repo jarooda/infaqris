@@ -403,6 +403,15 @@ defineExpose({ invalidateSize: () => map?.invalidateSize() })
 <style>
 @import 'leaflet.markercluster/dist/MarkerCluster.css';
 @import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
+/* .marker-cluster twice to outrank the library's size colors. */
+.marker-cluster.marker-cluster {
+  background: rgb(21 112 83 / 0.3);
+}
+.marker-cluster.marker-cluster div {
+  background: #157053;
+  color: #fff;
+}
 </style>
 
 <style scoped>
