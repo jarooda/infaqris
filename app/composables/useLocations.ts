@@ -58,6 +58,7 @@ async function initLocations() {
   _loaded = true
   pending.value = true
   await loadFromCache()
+  if (locations.value.length) pending.value = false
   await fetchFromServer()
   pending.value = false
 
