@@ -9,9 +9,9 @@ export const useAuth = () => {
     try {
       const data = await $fetch<{ email: string; isAdmin: boolean }>('/api/auth/me')
       user.value = data
-    } catch {
+    } catch (e) {
       user.value = null
-      authHint.value = null // stale hint — clear it
+      if (isRejected(e)) authHint.value = null // stale hint — clear it, but keep it when offline
     }
   }
 

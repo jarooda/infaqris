@@ -87,6 +87,7 @@ useModalFocus(
 )
 const { updateLocation, locations } = useLocations()
 const { show: showToast } = useToast()
+const { isOnline } = useNetworkStatus()
 const runtimeConfig = useRuntimeConfig()
 const saving = ref(false)
 const replacingQr = ref(false)
@@ -98,7 +99,7 @@ let turnstileWidgetId: string | null = null
 const siteKey = runtimeConfig.public.turnstileSiteKey as string
 
 async function renderTurnstile() {
-  if (!siteKey || !turnstileRef.value) return
+  if (!siteKey || !turnstileRef.value || !isOnline.value) return
   // Load script if not yet present
   if (!(window as any).turnstile) {
     await new Promise<void>((resolve, reject) => {
@@ -126,10 +127,8 @@ async function renderTurnstile() {
   })
 }
 
-onMounted(async () => {
-  await nextTick()
-  renderTurnstile()
-})
+onMounted(() => renderTurnstile().catch(() => {}))
+watch(isOnline, () => renderTurnstile().catch(() => {}))
 
 onUnmounted(() => {
   if (turnstileWidgetId !== null) {
@@ -159,7 +158,7 @@ const canSubmit = computed(
     !!form.name.trim() &&
     !!form.qris.trim() &&
     !!form.location &&
-    (!siteKey || !!turnstileToken.value),
+    (!siteKey || !isOnline.value || !!turnstileToken.value),
 )
 
 async function submit() {
