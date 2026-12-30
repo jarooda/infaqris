@@ -35,10 +35,19 @@ export interface UseAnchoredPopupOptions {
   /** Keep the last position when the popup closes instead of clearing it. For popups
    *  that stay mounted and fade out (tooltips) — clearing would make them jump. */
   retainOnClose?: boolean
+  /** Called on Escape and on a press outside the popup and its anchor. Escape goes to the
+   *  topmost popup only, so it never also closes the popup or Dialog underneath. */
+  onDismiss?: () => void
 }
 
 /** Distance kept between the popup and the viewport edges, in px. */
 const VIEWPORT_MARGIN = 8
+
+/** Open popup → its anchor, to trace a popup back to the one it was opened from. */
+const anchors = new WeakMap<Element, HTMLElement>()
+
+/** Open popups in stacking order; tooltips are never dismissed. */
+const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])'
 
 /* Nothing here can run during SSR: there is no viewport to measure against and no
  * popup element to position. Guard every entry point rather than relying on the
@@ -139,6 +148,7 @@ export function useAnchoredPopup(options: UseAnchoredPopupOptions) {
     matchWidth = false,
     sheetBreakpoint = 600,
     retainOnClose = false,
+    onDismiss,
   } = options
 
   /** Attach to the trigger the popup is positioned against. */
@@ -166,10 +176,23 @@ export function useAnchoredPopup(options: UseAnchoredPopupOptions) {
     place(anchor, popup, side, align, gap, matchWidth)
   }
 
+  function onDown(e: MouseEvent) {
+    if (!contains(e.target as Node)) onDismiss?.()
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return
+    if (Array.from(document.querySelectorAll(OPEN_POPUPS)).pop() !== popupRef.value) return
+    e.preventDefault()
+    e.stopPropagation()
+    onDismiss?.()
+  }
+
   let ro: ResizeObserver | null = null
 
   function stop() {
     if (!isBrowser) return
+    document.removeEventListener('mousedown', onDown)
+    document.removeEventListener('keydown', onKey, true)
     // Capture-phase scroll so the popup follows a scrolling ancestor, not just the page.
     window.removeEventListener('scroll', update, true)
     window.removeEventListener('resize', update)
@@ -198,6 +221,12 @@ export function useAnchoredPopup(options: UseAnchoredPopupOptions) {
       const popup = popupRef.value
       if (!popup) return
       popup.setAttribute('data-jl-anchored', '')
+      if (anchorRef.value) anchors.set(popup, anchorRef.value)
+      if (onDismiss) {
+        document.addEventListener('mousedown', onDown)
+        // Capture phase, to run before the Escape listener of a Dialog around the trigger.
+        document.addEventListener('keydown', onKey, true)
+      }
       update()
       window.addEventListener('scroll', update, true)
       window.addEventListener('resize', update)
@@ -212,11 +241,17 @@ export function useAnchoredPopup(options: UseAnchoredPopupOptions) {
 
   onBeforeUnmount(stop)
 
-  /** True when `node` is inside the anchor or the popup — the popup is teleported to
-   *  <body>, so a plain `root.contains(e.target)` click-outside test would close on
-   *  its own clicks. */
+  /** True when `node` is inside the anchor, the popup, or a popup opened from inside it —
+   *  popups are teleported to <body>, so a plain `root.contains(e.target)` click-outside
+   *  test would close on their clicks. */
   function contains(node: Node | null) {
-    return !!node && (!!anchorRef.value?.contains(node) || !!popupRef.value?.contains(node))
+    while (node) {
+      if (anchorRef.value?.contains(node) || popupRef.value?.contains(node)) return true
+      const el: Element | null = node instanceof Element ? node : node.parentElement
+      const outer = el?.closest('[data-jl-anchored]')
+      node = (outer && anchors.get(outer)) || null
+    }
+    return false
   }
 
   return { anchorRef, popupRef, docked, contains, update }

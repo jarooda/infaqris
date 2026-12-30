@@ -28,5 +28,3 @@ const isVertical = () => props.orientation === 'vertical'
     :aria-orientation="isVertical() ? 'vertical' : undefined"
   />
 </template>
-
-<style src="./divider.css"></style>

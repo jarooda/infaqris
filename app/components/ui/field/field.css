@@ -18,7 +18,7 @@
 }
 .jl-field__hint {
   font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   line-height: var(--leading-snug);
 }
 .jl-field__error {
@@ -30,6 +30,6 @@
   line-height: var(--leading-snug);
 }
 .jl-field__optional {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-weight: var(--weight-regular);
 }

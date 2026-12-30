@@ -38,5 +38,3 @@ const cls = computed(() =>
     <slot />
   </button>
 </template>
-
-<style src="./icon-button.css"></style>

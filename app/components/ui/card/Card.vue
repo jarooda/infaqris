@@ -23,5 +23,3 @@ const cls = computed(() =>
     <slot />
   </div>
 </template>
-
-<style src="./card.css"></style>

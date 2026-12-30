@@ -33,7 +33,7 @@
       v-if="hasExtra"
       :open="showMore"
       variant="ghost"
-      chevron-position="none"
+      class="[&_.jl-collapsible__chevron]:hidden!"
       @update:open="showMore = $event"
     >
       <template #trigger>

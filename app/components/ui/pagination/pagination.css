@@ -6,11 +6,40 @@
 }
 .jl-pagination__summary {
   font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 .jl-pagination__summary b {
   color: var(--text-secondary);
   font-weight: var(--weight-semibold);
+}
+.jl-pagination__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.jl-pagination__size select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 30px;
+  padding: 0 var(--space-6) 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--surface-card) no-repeat right var(--space-2) center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%238a948f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.jl-pagination__size select:hover {
+  border-color: var(--border-strong);
+}
+.jl-pagination__size select:focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: var(--ring-focus);
 }
 .jl-pagination__spacer {
   flex: 1;
@@ -71,4 +100,12 @@
   cursor: default;
   color: var(--text-tertiary);
   pointer-events: none;
+}
+
+/* Responsive — Tier 1. Below mobile (--bp-mobile 600px) collapse to prev / next
+   arrows + the summary count; hide the numbered pages and ellipsis. */
+@media (max-width: 600px) {
+  .jl-pagination__list .jl-page:not(.jl-page--arrow) {
+    display: none;
+  }
 }

@@ -58,5 +58,3 @@ const style = computed(() => ({
     <span v-if="props.status" :class="`jl-avatar__status jl-avatar__status--${props.status}`" />
   </span>
 </template>
-
-<style src="./avatar.css"></style>
