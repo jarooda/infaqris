@@ -13,7 +13,7 @@
     <div class="location-card__inner">
       <div class="flex items-center gap-1.5 min-w-0">
         <p class="font-medium text-(--text-primary) truncate">
-          {{ titleCase(location.name) }}
+          {{ location.name }}
         </p>
         <!-- Offline sync pending -->
         <Icon
@@ -61,7 +61,7 @@ defineEmits<{ click: [] }>()
 
 const { t } = useI18n()
 
-const city = computed(() => titleCase(parseQris(props.location.qris)?.city ?? ''))
+const city = computed(() => parseQris(props.location.qris)?.city || null)
 
 const distanceLabel = computed(() => {
   if (!props.userCenter) return null

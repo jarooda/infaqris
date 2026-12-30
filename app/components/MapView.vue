@@ -285,14 +285,14 @@ function syncMarkers() {
       const ll = existing.getLatLng()
       if (ll.lat !== loc.latitude || ll.lng !== loc.longitude)
         existing.setLatLng([loc.latitude, loc.longitude])
-      existing.setTooltipContent(titleCase(loc.name))
+      existing.setTooltipContent(loc.name)
       existing.setIcon(pinIcon(markerColor(loc, loc.id === props.selectedId)))
     } else {
       const marker = L!
         .marker([loc.latitude, loc.longitude], {
           icon: pinIcon(markerColor(loc, loc.id === props.selectedId)),
         })
-        .bindTooltip(titleCase(loc.name))
+        .bindTooltip(loc.name)
       marker.on('click', () => emit('markerClick', loc))
       // Set on every add: clustering recreates the element.
       marker.on('add', () =>
