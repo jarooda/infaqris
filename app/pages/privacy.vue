@@ -21,14 +21,18 @@
 
     <!-- Content -->
     <div
-      class="max-w-2xl mx-auto px-4 py-8 space-y-8 text-sm text-(--text-secondary) leading-relaxed"
+      class="max-w-2xl mx-auto px-4 py-8 space-y-10 text-(length:--text-md) text-(--text-secondary) leading-relaxed"
     >
       <p class="text-xs text-(--text-tertiary)">
         {{ $t('privacyPage.lastUpdated', { date: content.lastUpdated }) }}
       </p>
 
-      <section v-for="section in content.sections" :key="section.title" class="space-y-3">
-        <h2 class="text-base font-semibold text-(--text-primary)">{{ section.title }}</h2>
+      <section
+        v-for="section in content.sections"
+        :key="section.title"
+        class="max-w-[62ch] space-y-3"
+      >
+        <h2 class="text-xl font-semibold text-(--text-primary)">{{ section.title }}</h2>
         <div class="space-y-3" v-html="section.body" />
       </section>
     </div>
