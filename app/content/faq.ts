@@ -1,5 +1,25 @@
 type Localized = Record<'id' | 'en', string>
 
+// Every question must be listed here to show up.
+export const FAQ_GROUPS: { title: Localized; ids: string[] }[] = [
+  {
+    title: { id: 'Berdonasi', en: 'Donating' },
+    ids: ['how-to-use', 'qr-validity', 'mcc', 'report'],
+  },
+  {
+    title: { id: 'Menambah lokasi', en: 'Adding locations' },
+    ids: ['contribute', 'moderation', 'why-login'],
+  },
+  {
+    title: { id: 'Tentang InfaQRIS', en: 'About InfaQRIS' },
+    ids: ['what-is-infaqris', 'what-is-qris', 'contribute-platform'],
+  },
+  {
+    title: { id: 'Data dan privasi', en: 'Data and privacy' },
+    ids: ['data-transparency', 'data-freshness', 'permissions', 'offline'],
+  },
+]
+
 // Answers are trusted HTML, rendered with v-html. The ids are public anchors (/faq#mcc).
 export function getFaqs(
   sheetUrl: string,

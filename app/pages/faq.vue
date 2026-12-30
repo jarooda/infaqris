@@ -21,26 +21,29 @@
     </div>
 
     <!-- Accordion -->
-    <div class="max-w-2xl mx-auto px-4 py-8 space-y-2">
-      <Collapsible
-        v-for="item in faqs"
-        :id="item.id"
-        :key="item.id"
-        variant="bordered"
-        class="scroll-mt-16"
-        :open="activeId === item.id"
-        @update:open="toggle(item.id)"
-      >
-        <template #trigger>
-          <span class="text-sm font-semibold text-(--text-primary)">{{
-            item.question[locale]
-          }}</span>
-        </template>
-        <div
-          class="faq-answer text-sm text-(--text-secondary) leading-relaxed"
-          v-html="item.answer[locale]"
-        />
-      </Collapsible>
+    <div class="max-w-2xl mx-auto px-4 py-8 space-y-8">
+      <section v-for="group in groups" :key="group.title.id" class="space-y-2">
+        <h2 class="text-lg font-semibold text-(--text-primary)">{{ group.title[locale] }}</h2>
+        <Collapsible
+          v-for="item in group.items"
+          :id="item.id"
+          :key="item.id"
+          variant="bordered"
+          class="scroll-mt-16"
+          :open="activeId === item.id"
+          @update:open="toggle(item.id)"
+        >
+          <template #trigger>
+            <span class="text-sm font-semibold text-(--text-primary)">{{
+              item.question[locale]
+            }}</span>
+          </template>
+          <div
+            class="faq-answer text-sm text-(--text-secondary) leading-relaxed"
+            v-html="item.answer[locale]"
+          />
+        </Collapsible>
+      </section>
     </div>
 
     <!-- Footer -->
@@ -68,7 +71,7 @@
 
 <script setup lang="ts">
 import { Collapsible } from '~/components/ui/collapsible'
-import { getFaqs } from '~/content/faq'
+import { FAQ_GROUPS, getFaqs } from '~/content/faq'
 
 const { t, locale } = useI18n()
 const { init: initTheme } = useTheme()
@@ -79,6 +82,10 @@ const sheetUrl = useRuntimeConfig().public.sheetPublicUrl as string
 const activeId = ref<string | null>(null)
 
 const faqs = getFaqs(sheetUrl)
+const groups = FAQ_GROUPS.map(({ title, ids }) => ({
+  title,
+  items: ids.flatMap((id) => faqs.filter((faq) => faq.id === id)),
+}))
 
 function toggle(id: string) {
   if (activeId.value === id) {
