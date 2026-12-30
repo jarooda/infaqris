@@ -88,6 +88,13 @@
     </p>
 
     <template #footer>
+      <p
+        v-if="step === 3 && !canSubmit"
+        role="status"
+        class="mr-auto self-center text-xs text-(--text-secondary)"
+      >
+        {{ form.location ? $t('form.needHuman') : $t('form.needLocation') }}
+      </p>
       <Button v-if="step > 1" variant="secondary" @click="step--">{{ $t('common.back') }}</Button>
       <Button v-if="step < 3" variant="primary" :disabled="!canProceed" @click="step++">{{
         $t('common.next')
