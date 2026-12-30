@@ -11,7 +11,9 @@
         <MapSidebar
           v-model:selected-id="selectedId"
           :user-center="userCenter"
+          :locating="locating"
           @login="showLogin = true"
+          @nearest="sortNearest"
         />
       </ResizablePanel>
       <ResizablePanel :min-size="30">
@@ -23,6 +25,7 @@
             :initial-center="userCenter"
             @marker-click="selectLocation"
             @center-change="mapCenter = $event"
+            @locate="locate()"
           />
         </ClientOnly>
       </ResizablePanel>
@@ -34,8 +37,10 @@
         v-show="activeTab === 'list'"
         v-model:selected-id="selectedId"
         :user-center="userCenter"
+        :locating="locating"
         class="flex-1 min-h-0"
         @login="showLogin = true"
+        @nearest="sortNearest"
       />
       <div v-show="activeTab === 'map'" class="flex-1 relative">
         <ClientOnly>
@@ -46,6 +51,7 @@
             :initial-center="userCenter"
             @marker-click="selectLocation"
             @center-change="mapCenter = $event"
+            @locate="locate()"
           />
         </ClientOnly>
       </div>
@@ -106,11 +112,13 @@ const { locations, refresh: refreshLocations } = useLocations()
 const { user, fetchUser, login } = useAuth()
 const { init: initTheme } = useTheme()
 const { setSort, hasSaved: hasSavedSort } = useSortPreference()
+const { show: showToast } = useToast()
 
 const selectedId = ref<string | null>(null)
 const showAdd = ref(false)
 const editTarget = ref<QrisLocation | null>(null)
 const userCenter = ref<{ lat: number; lng: number } | null>(null)
+const locating = ref(false)
 const mapCenter = ref<{ lat: number; lng: number } | null>(null)
 const activeTab = ref<'list' | 'map'>('list')
 const showLogin = ref(false)
@@ -254,8 +262,27 @@ async function initGsi() {
       }
     },
   })
+}
 
-  if (!user.value) gsi.prompt()
+async function locate(quiet = false): Promise<boolean> {
+  if (locating.value) return false
+  locating.value = true
+  try {
+    const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 15_000 }),
+    )
+    userCenter.value = { lat: coords.latitude, lng: coords.longitude }
+    return true
+  } catch (e: any) {
+    if (!quiet) showToast(t(e?.code === 1 ? 'list.locationDenied' : 'list.locationFailed'), 'error')
+    return false
+  } finally {
+    locating.value = false
+  }
+}
+
+async function sortNearest() {
+  if (userCenter.value || (await locate())) setSort('distance')
 }
 
 // Desktop = md breakpoint (768px). Toggled after mount to avoid hydration mismatch.
@@ -276,15 +303,10 @@ onMounted(async () => {
   const id = route.query.id as string | undefined
   if (id) selectedId.value = id
 
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        userCenter.value = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        // First time granting location access (no sort saved yet): default to nearest-first.
-        if (!hasSavedSort()) setSort('distance')
-      },
-      () => {},
-    )
+  // Allowed on an earlier visit, so this shows no prompt.
+  const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null)
+  if (permission?.state === 'granted' && (await locate(true)) && !hasSavedSort()) {
+    setSort('distance')
   }
 })
 

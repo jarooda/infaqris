@@ -25,8 +25,8 @@ export function getFaqs(
       id: 'how-to-use',
       question: { id: `Bagaimana cara menggunakannya?`, en: `How do I use this?` },
       answer: {
-        id: `Buka peta, temukan titik QRIS terdekat, klik untuk melihat kode QR, lalu scan untuk berdonasi. Gunakan tombol sort di panel kiri untuk mengurutkan berdasarkan <strong>jarak terdekat</strong> dari posisi Anda. Untuk menambah data baru, login dengan akun Google terlebih dahulu. Pengeditan data yang sudah ada hanya dapat dilakukan oleh admin.`,
-        en: `Open the map, find a nearby QRIS location, click to view the QR code, then scan to donate. Use the sort button in the left panel to order by <strong>nearest first</strong>. To add new entries, sign in with your Google account first. Editing existing data is handled by admins only.`,
+        id: `Buka peta, temukan titik QRIS terdekat, klik untuk melihat kode QR, lalu scan untuk berdonasi. Gunakan tombol <strong>Terdekat</strong> di atas daftar untuk mengurutkan berdasarkan jarak dari posisi Anda. Untuk menambah data baru, login dengan akun Google terlebih dahulu. Pengeditan data yang sudah ada hanya dapat dilakukan oleh admin.`,
+        en: `Open the map, find a nearby QRIS location, click to view the QR code, then scan to donate. Use the <strong>Nearest first</strong> button above the list to sort by distance from you. To add new entries, sign in with your Google account first. Editing existing data is handled by admins only.`,
       },
     },
     {

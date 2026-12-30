@@ -59,12 +59,11 @@
 
     <!-- Right-side controls -->
     <div class="absolute top-4 right-4 z-1000 flex flex-col gap-2">
-      <!-- Back to my location -->
+      <!-- Go to my location, asking for permission first if needed -->
       <button
-        v-if="initialCenter"
         class="map-ctrl-btn map-ctrl-btn--accent bg-(--surface-overlay) shadow-md rounded-full flex justify-center items-center p-2"
-        :title="$t('map.myLocation')"
-        @click="flyHome"
+        :title="initialCenter ? $t('map.myLocation') : $t('map.useMyLocation')"
+        @click="initialCenter ? flyHome() : emit('locate')"
       >
         <Icon name="material-symbols:my-location" class="text-xl h-5 w-5" />
       </button>
@@ -108,6 +107,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   markerClick: [location: QrisLocation]
   centerChange: [center: { lat: number; lng: number }]
+  locate: []
 }>()
 
 const { t } = useI18n()

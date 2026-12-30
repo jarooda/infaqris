@@ -44,6 +44,8 @@
     "emptyTitle": "Lokasi tidak ditemukan",
     "emptyDescription": "Coba ubah kata pencarian.",
     "count": "{shown} dari {total} lokasi",
+    "locationDenied": "Izin lokasi ditolak. Aktifkan di pengaturan browser untuk melihat yang terdekat.",
+    "locationFailed": "Lokasi Anda tidak ditemukan. Coba lagi.",
     "signOutTitle": "Keluar dari akun?",
     "signOutDescription": "Anda perlu masuk lagi untuk menambah atau mengubah lokasi."
   },

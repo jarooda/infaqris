@@ -78,7 +78,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <Input v-model="search" type="text" :placeholder="$t('list.search')" class="flex-1">
+        <Input v-model="search" type="text" :placeholder="$t('list.search')" class="flex-1 min-w-0">
           <template #icon><Icon name="material-symbols:search" /></template>
         </Input>
         <DropdownMenu align="end">
@@ -90,22 +90,38 @@
               <Icon name="material-symbols:sort" />
             </IconButton>
           </template>
-          <template v-for="opt in sortOptions" :key="opt.value">
-            <DropdownMenuItem
-              v-if="opt.value !== 'distance' || userCenter"
-              @select="sortOptionClicked(opt)"
-            >
-              <template #icon><Icon :name="opt.icon" /></template>
-              {{ $t(`sort.${opt.value}`) }}
-              <Icon
-                v-if="effectiveSort === opt.value"
-                name="material-symbols:check"
-                class="ml-auto"
-              />
-            </DropdownMenuItem>
-          </template>
+          <DropdownMenuItem
+            v-for="opt in sortOptions"
+            :key="opt.value"
+            @select="sortOptionClicked(opt)"
+          >
+            <template #icon><Icon :name="opt.icon" /></template>
+            {{ $t(`sort.${opt.value}`) }}
+            <Icon
+              v-if="effectiveSort === opt.value"
+              name="material-symbols:check"
+              class="ml-auto"
+            />
+          </DropdownMenuItem>
         </DropdownMenu>
       </div>
+      <Button
+        :variant="effectiveSort === 'distance' ? 'primary' : 'secondary'"
+        size="sm"
+        full-width
+        class="mt-2"
+        :disabled="locating"
+        :aria-pressed="effectiveSort === 'distance'"
+        @click="effectiveSort === 'distance' ? setSort('default') : emit('nearest')"
+      >
+        <template #icon>
+          <Icon
+            :name="locating ? 'material-symbols:progress-activity' : 'material-symbols:near-me'"
+            :class="{ 'animate-spin': locating }"
+          />
+        </template>
+        {{ locating ? $t('map.locating') : $t('sort.distance') }}
+      </Button>
     </div>
 
     <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
@@ -179,9 +195,12 @@ import { DropdownMenu, DropdownMenuItem } from '~/components/ui/dropdown-menu'
 import { Dialog } from '~/components/ui/dialog'
 import { Button } from '~/components/ui/button'
 
-const props = defineProps<{ userCenter: { lat: number; lng: number } | null }>()
+const props = defineProps<{
+  userCenter: { lat: number; lng: number } | null
+  locating: boolean
+}>()
 const selectedId = defineModel<string | null>('selectedId')
-const emit = defineEmits<{ login: [] }>()
+const emit = defineEmits<{ login: []; nearest: [] }>()
 
 const { locations, pending } = useLocations()
 const { user, isAdmin, logout } = useAuth()
@@ -201,7 +220,8 @@ const sortOptions: { value: SortBy; icon: string }[] = [
 ]
 
 function sortOptionClicked(opt: (typeof sortOptions)[number]) {
-  setSort(opt.value)
+  if (opt.value === 'distance') emit('nearest')
+  else setSort(opt.value)
 }
 
 // 'distance' needs the user's location — if it's unavailable, fall back to

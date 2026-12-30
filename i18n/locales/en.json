@@ -44,6 +44,8 @@
     "emptyTitle": "No locations found",
     "emptyDescription": "Try adjusting your search.",
     "count": "{shown} of {total} locations",
+    "locationDenied": "Location access is blocked. Allow it in your browser settings to see the nearest places.",
+    "locationFailed": "Your location could not be found. Please try again.",
     "signOutTitle": "Sign out?",
     "signOutDescription": "You'll need to sign in again to add or edit locations."
   },
