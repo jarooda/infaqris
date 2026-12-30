@@ -154,7 +154,7 @@ button {
   /* --- Text --- */
   --text-primary: #161b18;
   --text-secondary: #5a655f;
-  --text-tertiary: #8a948f;
+  --text-tertiary: #626d67;
   --text-disabled: #aab2ad;
   --text-inverse: var(--neutral-25);
   --text-brand: var(--brand-600);
@@ -337,7 +337,7 @@ button {
   /* Text */
   --text-primary: #eaf1ed;
   --text-secondary: #a3b0aa;
-  --text-tertiary: #72807a;
+  --text-tertiary: #7f8d87;
   --text-disabled: #515b56;
   --text-inverse: var(--neutral-950);
   --text-brand: var(--brand-400);
