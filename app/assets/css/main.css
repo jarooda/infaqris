@@ -61,6 +61,12 @@ button {
   z-index: 2100;
 }
 
+/* Focused by useModalFocus so screen readers announce it. The panel itself needs no ring. */
+.jl-dialog:focus-visible,
+.jl-drawer:focus-visible {
+  box-shadow: var(--elevation-modal);
+}
+
 /* Tighter collapsibles than the JLDS default. */
 .jl-collapsible--bordered .jl-collapsible__trigger {
   padding: var(--space-2) var(--space-3);

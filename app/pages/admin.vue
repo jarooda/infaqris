@@ -396,6 +396,10 @@ watch([search, statusFilter], () => {
 
 // Modal
 const modalLoc = ref<AdminLocation | null>(null)
+useModalFocus(
+  () => !!modalLoc.value,
+  () => t('admin.changeStatus'),
+)
 const modalUpdating = ref(false)
 const modalPending = ref<string | null>(null)
 
@@ -475,6 +479,10 @@ async function reviewWithAi(loc: AdminLocation) {
 
 // Delete confirm
 const deleteLoc = ref<AdminLocation | null>(null)
+useModalFocus(
+  () => !!deleteLoc.value,
+  () => t('admin.deleteTitle'),
+)
 const deleteDeleting = ref(false)
 
 function openDeleteConfirm(loc: AdminLocation) {

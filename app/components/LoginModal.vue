@@ -25,7 +25,11 @@ import { Button } from '~/components/ui/button'
 
 defineEmits<{ close: [] }>()
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
+useModalFocus(
+  () => true,
+  () => t('login.title'),
+)
 const gsiButtonRef = ref<HTMLElement | null>(null)
 
 onMounted(async () => {

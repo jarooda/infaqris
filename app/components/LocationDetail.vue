@@ -246,6 +246,14 @@ const confirmingDelete = ref(false)
 const deleteConfirmText = ref('')
 const deleting = ref(false)
 const deleteError = ref('')
+useModalFocus(
+  () => true,
+  () => props.location.name,
+)
+useModalFocus(
+  () => confirmingDelete.value,
+  () => t('detail.deleteTitle'),
+)
 
 const isPending = computed(() => props.location.status === '2')
 const qrisInfo = computed(() => parseQris(props.location.qris))

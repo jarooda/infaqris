@@ -19,7 +19,7 @@
     <!-- Image upload -->
     <label
       :class="[
-        'qr-dropzone flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-colors',
+        'qr-dropzone relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-colors',
         decodeError ? 'qr-dropzone--error' : decodeSuccess ? 'qr-dropzone--success' : '',
       ]"
     >
@@ -35,7 +35,7 @@
         {{ decodeSuccess ? $t('scanner.decoded') : $t('scanner.upload') }}
       </span>
       <span v-if="decodeError" class="text-xs text-(--danger-text) mt-1">{{ decodeError }}</span>
-      <input type="file" accept="image/*" class="hidden" @change="onFileUpload" />
+      <input type="file" accept="image/*" class="sr-only" @change="onFileUpload" />
     </label>
 
     <!-- Hidden element required by html5-qrcode for file scanning -->
@@ -101,6 +101,9 @@ defineExpose({ reset })
 .qr-dropzone {
   border-color: var(--border-default);
   background: var(--surface-card);
+}
+.qr-dropzone:focus-within {
+  box-shadow: var(--ring-focus);
 }
 .qr-dropzone:hover {
   border-color: var(--accent);

@@ -81,6 +81,10 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+useModalFocus(
+  () => true,
+  () => t('form.editTitle'),
+)
 const { updateLocation, locations } = useLocations()
 const { show: showToast } = useToast()
 const runtimeConfig = useRuntimeConfig()

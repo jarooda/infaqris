@@ -247,6 +247,11 @@ function select(loc: QrisLocation) {
 }
 
 const confirmLogoutOpen = ref(false)
+const { t } = useI18n()
+useModalFocus(
+  () => confirmLogoutOpen.value,
+  () => t('list.signOutTitle'),
+)
 
 async function handleLogout() {
   confirmLogoutOpen.value = false
