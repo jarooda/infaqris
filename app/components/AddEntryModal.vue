@@ -3,7 +3,7 @@
     :open="true"
     :title="$t('form.addTitle')"
     :description="$t('form.step', { step, label: stepLabel })"
-    @close="$emit('close')"
+    @close="requestClose"
   >
     <!-- Step indicators -->
     <div class="flex gap-1 mb-4">
@@ -102,6 +102,22 @@
       </Button>
     </template>
   </Dialog>
+
+  <Dialog
+    :open="confirmingDiscard"
+    size="sm"
+    :title="$t('form.discardTitle')"
+    :description="$t('form.discardDescription')"
+    :show-close="false"
+    @close="confirmingDiscard = false"
+  >
+    <template #footer>
+      <Button variant="secondary" @click="confirmingDiscard = false">
+        {{ $t('form.keepEditing') }}
+      </Button>
+      <Button variant="danger" @click="$emit('close')">{{ $t('form.discard') }}</Button>
+    </template>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
@@ -127,6 +143,11 @@ const { t, locale } = useI18n()
 useModalFocus(
   () => true,
   () => t('form.addTitle'),
+)
+const confirmingDiscard = ref(false)
+useModalFocus(
+  () => confirmingDiscard.value,
+  () => t('form.discardTitle'),
 )
 const { addLocation, locations } = useLocations()
 const { show: showToast } = useToast()
@@ -209,6 +230,12 @@ const canProceed = computed(() => {
 const canSubmit = computed(
   () => !!form.location && (!siteKey || !isOnline.value || !!turnstileToken.value),
 )
+
+function requestClose() {
+  if (submitting.value) return
+  if (form.qris) confirmingDiscard.value = true
+  else emit('close')
+}
 
 function onScanned(value: string) {
   const info = parseQris(value)
