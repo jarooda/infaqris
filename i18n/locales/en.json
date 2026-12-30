@@ -172,6 +172,12 @@
   },
   "faq": { "subtitle": "Frequently Asked Questions" },
   "privacyPage": { "lastUpdated": "Last updated: {date}" },
+  "errorPage": {
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "This address is wrong or the page has moved.",
+    "title": "Something went wrong",
+    "description": "This page failed to load. Try again from the map."
+  },
   "errors": {
     "syncFailed": "Sync failed: {reason}",
     "rejected": "The server rejected the request.",

@@ -172,6 +172,12 @@
   },
   "faq": { "subtitle": "Pertanyaan yang sering diajukan" },
   "privacyPage": { "lastUpdated": "Terakhir diperbarui: {date}" },
+  "errorPage": {
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundDescription": "Alamat ini salah atau halamannya sudah dipindahkan.",
+    "title": "Terjadi kesalahan",
+    "description": "Halaman ini gagal dimuat. Coba lagi dari peta."
+  },
   "errors": {
     "syncFailed": "Sinkronisasi gagal: {reason}",
     "rejected": "Permintaan ditolak oleh server.",
