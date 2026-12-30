@@ -222,7 +222,7 @@ async function submit() {
   submitting.value = true
   submitError.value = ''
   try {
-    await addLocation(
+    const saved = await addLocation(
       {
         name: form.name.trim(),
         description: form.description.trim(),
@@ -232,7 +232,8 @@ async function submit() {
       },
       turnstileToken.value || undefined,
     )
-    showToast(t('form.saved'), 'success')
+    if (saved._pending) showToast(t('form.queued'), 'info')
+    else showToast(t('form.saved'), 'success')
     emit('added')
     emit('close')
   } catch (e: any) {

@@ -110,6 +110,7 @@
     "location": "Location",
     "invalidQr": "Not a valid QRIS code.",
     "saved": "QRIS location saved!",
+    "queued": "Saved on this device. It will be sent automatically once the server can be reached.",
     "saveFailed": "Failed to save. Please try again.",
     "saveChanges": "Save Changes",
     "changesSaved": "Changes saved.",

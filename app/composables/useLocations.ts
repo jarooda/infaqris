@@ -6,6 +6,7 @@ import {
   dbPutAllLocations,
   dbDeleteLocation,
   dbEnqueueOp,
+  dbDequeueOp,
 } from '~/utils/db'
 
 // Module-level shared state — all composable calls share the same refs
@@ -108,10 +109,15 @@ export const useLocations = () => {
         locations.value = locations.value.map((l) =>
           l.id === tempId ? (result as LocalLocation) : l,
         )
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
         return result as LocalLocation
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          await dbDeleteLocation(tempId)
+          locations.value = locations.value.filter((l) => l.id !== tempId)
+          throw e
+        }
         // Will sync later
       }
     }
@@ -153,10 +159,17 @@ export const useLocations = () => {
         const updated = { ...(result as LocalLocation), _pending: false }
         await dbPutLocation(updated)
         locations.value = locations.value.map((l) => (l.id === id ? updated : l))
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
         return updated
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          if (existing) {
+            await dbPutLocation({ ...existing })
+            locations.value = locations.value.map((l) => (l.id === id ? existing : l))
+          }
+          throw e
+        }
         // Will sync later
       }
     }
@@ -184,9 +197,16 @@ export const useLocations = () => {
       try {
         await $fetch(`/api/locations/${id}`, { method: 'DELETE' })
         await dbDeleteLocation(id)
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          if (existing) {
+            await dbPutLocation({ ...existing })
+            locations.value = [...locations.value, existing]
+          }
+          throw e
+        }
         // Will sync later
       }
     }

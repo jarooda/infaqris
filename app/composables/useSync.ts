@@ -69,10 +69,15 @@ async function syncQueue() {
           await dbDequeueOp(op.id!)
         }
       } catch (e: any) {
-        const status = e?.response?.status ?? e?.status
-        // 4xx errors are permanent failures — dequeue to avoid infinite retry
-        if (status && status >= 400 && status < 500) {
+        // Permanent failure — dequeue to avoid infinite retry, and drop the local copy so a
+        // rejected change doesn't keep looking saved. The refresh restores the server's version.
+        if (isRejected(e)) {
           await dbDequeueOp(op.id!)
+          await dbDeleteLocation(op.targetId)
+          const { useLocations } = await import('~/composables/useLocations')
+          const { locations, refresh } = useLocations()
+          locations.value = locations.value.filter((l) => l.id !== op.targetId)
+          await refresh()
           const { useToast } = await import('~/composables/useToast')
           const { show } = useToast()
           show(

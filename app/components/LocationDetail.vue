@@ -377,6 +377,8 @@ async function handleDelete() {
     emit('close')
   } catch (e: any) {
     deleteError.value = t(serverErrorKey(e) ?? 'detail.deleteFailed')
+    // This dialog unmounts while the entry is optimistically hidden, so show a toast too.
+    showToast(deleteError.value, 'error')
   } finally {
     deleting.value = false
     deleteConfirmText.value = ''

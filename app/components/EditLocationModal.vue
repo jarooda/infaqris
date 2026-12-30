@@ -162,7 +162,7 @@ async function submit() {
   if (!form.location) return
   saving.value = true
   try {
-    await updateLocation(
+    const saved = await updateLocation(
       props.location.id,
       {
         name: form.name.trim(),
@@ -173,7 +173,8 @@ async function submit() {
       },
       turnstileToken.value || undefined,
     )
-    showToast(t('form.changesSaved'), 'success')
+    if (saved._pending) showToast(t('form.queued'), 'info')
+    else showToast(t('form.changesSaved'), 'success')
     emit('updated')
     emit('close')
   } catch (e: any) {
