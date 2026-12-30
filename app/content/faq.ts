@@ -140,8 +140,8 @@ export function getFaqs(
         en: `How do I report inaccurate data without logging in?`,
       },
       answer: {
-        id: `Klik tombol "Laporkan data tidak akurat" di halaman detail lokasi, lalu kirim email kepada kami dengan menyertakan nama lokasi dan detail ketidakakuratan yang Anda temukan. Hubungi kami di <a href="mailto:me@jaluwibowo.id">me@jaluwibowo.id</a>.`,
-        en: `Click the "Report inaccurate data" button on the location detail page, then email us with the location name and details of the inaccuracy. Reach us at <a href="mailto:me@jaluwibowo.id">me@jaluwibowo.id</a>.`,
+        id: `Klik tombol "Laporkan data tidak akurat" di halaman detail lokasi. Aplikasi email Anda akan terbuka dengan nama dan tautan lokasi sudah terisi; tambahkan apa yang tidak akurat, lalu kirim. Jika tidak terbuka, hubungi kami di <a href="mailto:me@jaluwibowo.id">me@jaluwibowo.id</a>.`,
+        en: `Click the "Report inaccurate data" button on the location detail page. Your email app opens with the location name and link filled in; add what is inaccurate and send it. If it doesn't open, reach us at <a href="mailto:me@jaluwibowo.id">me@jaluwibowo.id</a>.`,
       },
     },
   ]

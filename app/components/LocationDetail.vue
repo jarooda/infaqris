@@ -145,12 +145,12 @@
 
       <!-- Report link -->
       <div class="flex justify-center">
-        <NuxtLink
-          to="/faq#report"
+        <a
+          :href="reportUrl"
           class="text-xs text-(--text-tertiary) hover:text-(--danger) transition-colors"
         >
           {{ $t('detail.report') }}
-        </NuxtLink>
+        </a>
       </div>
 
       <!-- Attribution -->
@@ -269,6 +269,12 @@ function shareUrl(): string {
   const { origin } = useRequestURL()
   return `${origin}/?id=${props.location.id}`
 }
+
+const reportUrl = computed(() => {
+  const subject = t('detail.reportSubject', { name: props.location.name })
+  const body = t('detail.reportBody', { name: props.location.name, url: shareUrl() })
+  return `mailto:me@jaluwibowo.id?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+})
 
 function shareText(): string {
   return t('detail.shareText', { name: props.location.name })

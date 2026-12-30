@@ -83,6 +83,8 @@
     "saveQrFailed": "Gagal menyimpan QR. Coba ambil tangkapan layar.",
     "invalidQris": "QRIS tidak valid — silakan edit atau laporkan.",
     "report": "Laporkan data tidak akurat",
+    "reportSubject": "Laporan data: {name}",
+    "reportBody": "Lokasi: {name}\nTautan: {url}\n\nYang tidak akurat:\n",
     "deleteTitle": "Hapus lokasi ini?",
     "deletePrompt": "Tindakan ini tidak dapat dibatalkan. Ketik {phrase} untuk mengonfirmasi.",
     "deleted": "Lokasi dihapus.",

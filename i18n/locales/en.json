@@ -83,6 +83,8 @@
     "saveQrFailed": "Failed to save the QR. Try taking a screenshot.",
     "invalidQris": "Invalid QRIS, please edit or report.",
     "report": "Report inaccurate data",
+    "reportSubject": "Data report: {name}",
+    "reportBody": "Location: {name}\nLink: {url}\n\nWhat is inaccurate:\n",
     "deleteTitle": "Delete this location?",
     "deletePrompt": "This cannot be undone. Type {phrase} to confirm.",
     "deleted": "Location deleted.",
