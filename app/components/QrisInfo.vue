@@ -97,4 +97,8 @@ const hasExtra = computed(
 :deep(.jl-collapsible__chevron) {
   display: none;
 }
+/* Line the button up with the fields around it. */
+:deep(.jl-collapsible__trigger) {
+  padding-inline: 0;
+}
 </style>
