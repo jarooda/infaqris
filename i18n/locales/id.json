@@ -101,6 +101,7 @@
     "merchant": "Merchant",
     "city": "Kota",
     "bank": "Bank",
+    "registeredAs": "Terdaftar sebagai",
     "merchantId": "ID Merchant",
     "type": "Tipe QRIS",
     "static": "Statis",

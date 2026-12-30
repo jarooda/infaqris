@@ -21,9 +21,9 @@
         </p>
       </div>
       <div>
-        <span class="text-(--text-tertiary)">MCC</span>
-        <p class="font-medium truncate" :class="valueClass">
-          {{ info.mcc ? `${info.mcc}${info.mccLabel ? ` · ${info.mccLabel}` : ''}` : '—' }}
+        <span class="text-(--text-tertiary)">{{ $t('qris.registeredAs') }}</span>
+        <p class="font-medium" :class="valueClass">
+          {{ info.mcc ? `${info.mccLabel ? `${info.mccLabel} · ` : ''}MCC ${info.mcc}` : '—' }}
         </p>
       </div>
     </div>

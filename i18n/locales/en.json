@@ -101,6 +101,7 @@
     "merchant": "Merchant",
     "city": "City",
     "bank": "Bank",
+    "registeredAs": "Registered as",
     "merchantId": "Merchant ID",
     "type": "QRIS type",
     "static": "Static",
