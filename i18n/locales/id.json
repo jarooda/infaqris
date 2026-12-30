@@ -122,6 +122,7 @@
     "location": "Lokasi",
     "invalidQr": "Kode QR ini bukan QRIS yang valid.",
     "saved": "Lokasi QRIS tersimpan!",
+    "submitted": "Terkirim! Lokasi tampil di peta setelah disetujui admin.",
     "queued": "Tersimpan di perangkat ini. Akan dikirim otomatis saat server bisa dihubungi.",
     "saveFailed": "Gagal menyimpan. Coba lagi.",
     "saveChanges": "Simpan Perubahan",

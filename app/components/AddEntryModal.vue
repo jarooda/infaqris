@@ -237,6 +237,7 @@ async function submit() {
       turnstileToken.value || undefined,
     )
     if (saved._pending) showToast(t('form.queued'), 'info')
+    else if (saved.status === '2') showToast(t('form.submitted'), 'success')
     else showToast(t('form.saved'), 'success')
     emit('added')
     emit('close')
