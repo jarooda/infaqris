@@ -10,7 +10,7 @@
       >
         <button
           class="map-ctrl-btn shrink-0 p-2 rounded-full flex items-center justify-center"
-          :title="searchOpen ? 'Search' : 'Search location'"
+          :title="searchOpen ? $t('map.search') : $t('map.searchLocation')"
           @click="searchOpen ? doSearch() : openSearch()"
         >
           <Icon
@@ -24,7 +24,7 @@
           ref="searchInputEl"
           v-model="searchQuery"
           type="text"
-          placeholder="Search place..."
+          :placeholder="$t('map.searchPlaceholder')"
           class="flex-1 min-w-0 text-sm bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) outline-none py-2 pr-3"
           @keydown.enter="doSearch"
           @keydown.escape="closeSearch"
@@ -53,7 +53,7 @@
         class="bg-(--surface-overlay) shadow-md rounded-xl px-3 py-2 text-xs text-(--text-secondary)"
         style="width: 220px"
       >
-        No results found
+        {{ $t('map.noResults') }}
       </div>
     </div>
 
@@ -63,7 +63,7 @@
       <button
         v-if="initialCenter"
         class="map-ctrl-btn map-ctrl-btn--accent bg-(--surface-overlay) shadow-md rounded-full flex justify-center items-center p-2"
-        title="Back to my location"
+        :title="$t('map.myLocation')"
         @click="flyHome"
       >
         <Icon name="material-symbols:my-location" class="text-xl h-5 w-5" />
@@ -74,7 +74,7 @@
         <button
           v-for="layer in MAP_STYLE_OPTIONS"
           :key="layer.key"
-          :title="layer.label"
+          :title="$t(`map.styles.${layer.key}`)"
           class="map-ctrl-btn flex items-center justify-center p-2 transition-colors"
           :class="{ 'map-ctrl-btn--active': style === layer.key }"
           @click="changeStyle(layer.key)"
@@ -109,6 +109,8 @@ const emit = defineEmits<{
   markerClick: [location: QrisLocation]
   centerChange: [center: { lat: number; lng: number }]
 }>()
+
+const { t } = useI18n()
 
 // ─── Map state ────────────────────────────────────────────────────────────────
 const mapEl = ref<HTMLElement | null>(null)
@@ -313,7 +315,7 @@ function syncUserMarker() {
       zIndexOffset: -1000,
       interactive: false,
     })
-      .bindTooltip('Your location')
+      .bindTooltip(() => t('map.yourLocation'))
       .addTo(map)
   }
 }
@@ -332,7 +334,9 @@ onMounted(async () => {
     [center.lat, center.lng],
     props.initialCenter ? 13 : 5,
   )
-  L.control.zoom({ position: 'bottomleft' }).addTo(map)
+  L.control
+    .zoom({ position: 'bottomleft', zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') })
+    .addTo(map)
 
   setTileLayer()
 

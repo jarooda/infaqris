@@ -1,8 +1,8 @@
 <template>
   <Dialog
     :open="true"
-    title="Add QRIS"
-    :description="`Step ${step} of 3 — ${stepLabel}`"
+    :title="$t('form.addTitle')"
+    :description="$t('form.step', { step, label: stepLabel })"
     @close="$emit('close')"
   >
     <!-- Step indicators -->
@@ -22,7 +22,7 @@
         v-if="form.qris"
         class="mt-3 p-3 bg-(--success-subtle) border border-(--success) rounded-xl"
       >
-        <p class="text-xs font-medium text-(--success-text) mb-1">QRIS string captured</p>
+        <p class="text-xs font-medium text-(--success-text) mb-1">{{ $t('form.captured') }}</p>
         <p class="text-xs text-(--success-text) font-mono break-all line-clamp-3">
           {{ form.qris }}
         </p>
@@ -33,7 +33,7 @@
     <div v-if="step === 2" class="space-y-4">
       <!-- Parsed QRIS info -->
       <div v-if="parsedQris">
-        <p class="text-xs font-medium text-(--text-secondary) mb-1.5">QRIS Info</p>
+        <p class="text-xs font-medium text-(--text-secondary) mb-1.5">{{ $t('form.qrisInfo') }}</p>
         <div class="p-3 bg-(--surface-sunken) border border-(--border-default) rounded-xl">
           <QrisInfo :info="parsedQris" />
         </div>
@@ -42,33 +42,32 @@
       <!-- MCC mismatch: registered under a non-religious category -->
       <Alert v-if="hasMccMismatch" tone="warning">
         <template #icon><Icon name="material-symbols:warning-outline" /></template>
-        <strong>Perhatian:</strong> QRIS ini terdaftar sebagai
-        <strong>{{ parsedQris?.mccLabel || 'kategori non-keagamaan' }}</strong
-        >, bukan sebagai masjid atau organisasi keagamaan.
-        <em class="block mt-0.5 text-(--text-tertiary)">
-          This QRIS is registered under
-          <strong>{{ parsedQris?.mccLabel || 'a non-religious category' }}</strong
-          >, not as a mosque or religious organization.
-        </em>
+        <strong>{{ $t('mcc.attention') }}</strong
+        >{{ ' ' }}
+        <i18n-t keypath="mcc.warning" tag="span" scope="global">
+          <template #category
+            ><strong>{{ parsedQris?.mccLabel || $t('mcc.unknown') }}</strong></template
+          >
+        </i18n-t>
         <NuxtLink
           to="/faq#mcc"
-          class="inline-flex items-center gap-0.5 mt-1 text-(--accent) hover:underline"
+          class="flex w-fit items-center gap-0.5 mt-1 text-(--accent) hover:underline"
         >
           <Icon name="material-symbols:info-outline" class="w-3 h-3" />
-          Apa itu MCC?
+          {{ $t('mcc.what') }}
         </NuxtLink>
       </Alert>
 
-      <Field label="Name" required html-for="add-name">
+      <Field :label="$t('form.name')" required html-for="add-name">
         <Input id="add-name" v-model="form.name" type="text" maxlength="100" disabled />
       </Field>
-      <Field label="Description" html-for="add-desc">
+      <Field :label="$t('form.description')" html-for="add-desc">
         <Textarea
           id="add-desc"
           v-model="form.description"
           rows="3"
           maxlength="100"
-          placeholder="Optional description..."
+          :placeholder="$t('form.descriptionPlaceholder')"
         />
       </Field>
     </div>
@@ -89,17 +88,17 @@
     </p>
 
     <template #footer>
-      <Button v-if="step > 1" variant="secondary" @click="step--">Back</Button>
-      <Button v-if="step < 3" variant="primary" :disabled="!canProceed" @click="step++"
-        >Next</Button
-      >
+      <Button v-if="step > 1" variant="secondary" @click="step--">{{ $t('common.back') }}</Button>
+      <Button v-if="step < 3" variant="primary" :disabled="!canProceed" @click="step++">{{
+        $t('common.next')
+      }}</Button>
       <Button
         v-if="step === 3"
         variant="primary"
         :disabled="!canSubmit || submitting"
         @click="submit"
       >
-        {{ submitting ? 'Saving...' : 'Save' }}
+        {{ submitting ? $t('common.saving') : $t('common.save') }}
       </Button>
     </template>
   </Dialog>
@@ -124,6 +123,7 @@ const emit = defineEmits<{
   added: []
 }>()
 
+const { t, locale } = useI18n()
 const { addLocation, locations } = useLocations()
 const { show: showToast } = useToast()
 const runtimeConfig = useRuntimeConfig()
@@ -165,6 +165,7 @@ async function renderTurnstile() {
   }
   turnstileWidgetId = (window as any).turnstile.render(turnstileRef.value, {
     sitekey: siteKey,
+    language: locale.value,
     callback: (token: string) => {
       turnstileToken.value = token
     },
@@ -190,7 +191,9 @@ onUnmounted(() => {
 const parsedQris = computed(() => parseQris(form.qris))
 const hasMccMismatch = computed(() => isMccMismatch(parsedQris.value?.mcc))
 
-const stepLabel = computed(() => ['Scan QR code', 'Add details', 'Pick location'][step.value - 1])
+const stepLabel = computed(
+  () => [t('form.stepScan'), t('form.stepDetails'), t('form.stepLocation')][step.value - 1],
+)
 
 const canProceed = computed(() => {
   if (step.value === 1) return !!form.qris
@@ -204,7 +207,7 @@ function onScanned(value: string) {
   const info = parseQris(value)
   // Reject anything that isn't a valid QRIS — don't advance to step 2
   if (!info) {
-    showToast('QR code bukan QRIS yang valid. / Not a valid QRIS code.', 'error')
+    showToast(t('form.invalidQr'), 'error')
     qrScannerRef.value?.reset()
     return
   }
@@ -229,11 +232,11 @@ async function submit() {
       },
       turnstileToken.value || undefined,
     )
-    showToast('QRIS location saved!', 'success')
+    showToast(t('form.saved'), 'success')
     emit('added')
     emit('close')
   } catch (e: any) {
-    submitError.value = e?.data?.message ?? e?.message ?? 'Failed to save. Please try again.'
+    submitError.value = t(serverErrorKey(e) ?? 'form.saveFailed')
     showToast(submitError.value, 'error')
     // Reset widget so user can retry
     if (turnstileWidgetId !== null) {

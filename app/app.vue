@@ -7,7 +7,10 @@
 <script setup lang="ts">
 import { Toaster } from '~/components/ui/toast'
 
+const { locale } = useI18n()
+
 useHead({
+  htmlAttrs: { lang: () => locale.value },
   link: [
     { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
     { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },

@@ -54,7 +54,7 @@
     <!-- FAB -->
     <button
       class="fab fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center z-1001"
-      title="Add QRIS"
+      :title="$t('home.add')"
       @click="user ? (showAdd = true) : (showLogin = true)"
     >
       <Icon name="material-symbols:add" class="text-3xl" />
@@ -97,6 +97,7 @@ import type { QrisLocation } from '~/types'
 import { SegmentedControl } from '~/components/ui/segmented-control'
 import { Resizable, ResizablePanel } from '~/components/ui/resizable'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const runtimeConfig = useRuntimeConfig()
@@ -116,10 +117,10 @@ const showLogin = ref(false)
 const mapViewRef = ref<{ invalidateSize: () => void } | null>(null)
 const isDesktop = ref(false)
 
-const tabOptions = [
-  { value: 'list', label: 'List' },
-  { value: 'map', label: 'Map' },
-]
+const tabOptions = computed(() => [
+  { value: 'list', label: t('home.list') },
+  { value: 'map', label: t('home.map') },
+])
 
 const { origin } = useRequestURL()
 
@@ -137,42 +138,32 @@ const { data: sharedLocation } = await useAsyncData(
   { watch: [() => route.query.id] },
 )
 
-const defaultTitle = 'InfaQRIS — Scan. Give. Berkah.'
-const defaultDescription =
-  'Peta crowdsource lokasi QRIS masjid dan mushola di Indonesia. Temukan, tambah, dan verifikasi titik QRIS terdekat.'
-const defaultOgDescription = 'Peta crowdsource lokasi QRIS masjid dan mushola di Indonesia.'
-
 // True once the ?id= fetch has settled and found nothing — distinct from the
 // plain index (no id at all), so a dead share link doesn't read as the homepage.
 const idNotFound = computed(() => !!route.query.id && !sharedLocation.value)
-const notFoundTitle = 'Lokasi Tidak Ditemukan — InfaQRIS'
-const notFoundDescription =
-  'Lokasi QRIS yang dibagikan tidak ditemukan atau mungkin sudah dihapus. Jelajahi peta lokasi QRIS masjid dan mushola lainnya di InfaQRIS.'
 
 useSeoMeta({
   title: () => {
-    if (sharedLocation.value)
-      return `${sharedLocation.value.name} — Bagikan Lokasi Zakat/Infaq | InfaQRIS`
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (sharedLocation.value) return t('seo.sharedTitle', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   description: () => {
-    if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq. Lihat lokasi & detail QRIS-nya di InfaQRIS.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultDescription
+    if (sharedLocation.value) return t('seo.sharedDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.description')
   },
   ogUrl: () => (sharedLocation.value ? `${origin}/?id=${sharedLocation.value.id}` : origin),
   ogTitle: () => {
     if (sharedLocation.value) return sharedLocation.value.name
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   ogDescription: () => {
     if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultOgDescription
+      return t('seo.sharedOgDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.ogDescription')
   },
   ogImage: () =>
     sharedLocation.value
@@ -184,14 +175,14 @@ useSeoMeta({
   twitterCard: () => (sharedLocation.value ? 'summary_large_image' : 'summary'),
   twitterTitle: () => {
     if (sharedLocation.value) return sharedLocation.value.name
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   twitterDescription: () => {
     if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultOgDescription
+      return t('seo.sharedOgDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.ogDescription')
   },
   twitterImage: () =>
     sharedLocation.value

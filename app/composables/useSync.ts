@@ -15,6 +15,7 @@ async function syncQueue() {
   syncing.value = true
 
   const { getToken } = useTurnstile()
+  const { t } = useNuxtApp().$i18n
 
   try {
     const ops = await dbGetPendingOps()
@@ -74,7 +75,10 @@ async function syncQueue() {
           await dbDequeueOp(op.id!)
           const { useToast } = await import('~/composables/useToast')
           const { show } = useToast()
-          show(`Sync failed: ${e?.data?.message ?? 'server rejected the request'}`, 'error')
+          show(
+            t('errors.syncFailed', { reason: t(serverErrorKey(e) ?? 'errors.rejected') }),
+            'error',
+          )
         }
         // 5xx / network errors — keep in queue, stop processing for now
         break

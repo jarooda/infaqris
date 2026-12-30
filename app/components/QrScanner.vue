@@ -10,7 +10,9 @@
         <div class="w-full border-t border-(--border-default)" />
       </div>
       <div class="relative flex justify-center text-xs">
-        <span class="px-2 bg-(--surface-overlay) text-(--text-tertiary)">or upload an image</span>
+        <span class="px-2 bg-(--surface-overlay) text-(--text-tertiary)">{{
+          $t('scanner.orUpload')
+        }}</span>
       </div>
     </div>
 
@@ -30,7 +32,7 @@
         class="text-sm"
         :class="decodeSuccess ? 'text-(--success-text) font-medium' : 'text-(--text-secondary)'"
       >
-        {{ decodeSuccess ? 'QR decoded — tap Next to continue' : 'Upload QR code image' }}
+        {{ decodeSuccess ? $t('scanner.decoded') : $t('scanner.upload') }}
       </span>
       <span v-if="decodeError" class="text-xs text-(--danger-text) mt-1">{{ decodeError }}</span>
       <input type="file" accept="image/*" class="hidden" @change="onFileUpload" />
@@ -43,6 +45,8 @@
 
 <script setup lang="ts">
 const emit = defineEmits<{ scanned: [value: string] }>()
+
+const { t } = useI18n()
 
 const scanError = ref('')
 const decodeError = ref('')
@@ -60,7 +64,7 @@ onMounted(async () => {
       () => {},
     )
   } catch {
-    scanError.value = 'Camera unavailable — upload an image instead.'
+    scanError.value = t('scanner.noCamera')
   }
 })
 
@@ -81,7 +85,7 @@ async function onFileUpload(event: Event) {
     decodeSuccess.value = true
     emit('scanned', result)
   } catch {
-    decodeError.value = 'No QR code found. Try a clearer or closer photo.'
+    decodeError.value = t('scanner.noQr')
   }
 }
 

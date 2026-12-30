@@ -9,7 +9,12 @@
             {{ location.description }}
           </p>
         </div>
-        <IconButton size="sm" class="ml-3 shrink-0" aria-label="Close" @click="$emit('close')">
+        <IconButton
+          size="sm"
+          class="ml-3 shrink-0"
+          :aria-label="$t('common.close')"
+          @click="$emit('close')"
+        >
           <Icon name="material-symbols:close" />
         </IconButton>
       </div>
@@ -29,27 +34,39 @@
           <template #trigger>
             <Button variant="secondary" size="sm">
               <template #icon><Icon name="material-symbols:share-outline" /></template>
-              Share
+              {{ $t('detail.share') }}
             </Button>
           </template>
           <div class="jl-share-row">
-            <DropdownMenuItem aria-label="Share via WhatsApp" @select="shareVia('whatsapp')">
+            <DropdownMenuItem
+              :aria-label="$t('detail.shareVia', { app: 'WhatsApp' })"
+              @select="shareVia('whatsapp')"
+            >
               <template #icon><Icon name="simple-icons:whatsapp" /></template>
             </DropdownMenuItem>
-            <DropdownMenuItem aria-label="Share via Telegram" @select="shareVia('telegram')">
+            <DropdownMenuItem
+              :aria-label="$t('detail.shareVia', { app: 'Telegram' })"
+              @select="shareVia('telegram')"
+            >
               <template #icon><Icon name="simple-icons:telegram" /></template>
             </DropdownMenuItem>
-            <DropdownMenuItem aria-label="Share via Facebook" @select="shareVia('facebook')">
+            <DropdownMenuItem
+              :aria-label="$t('detail.shareVia', { app: 'Facebook' })"
+              @select="shareVia('facebook')"
+            >
               <template #icon><Icon name="simple-icons:facebook" /></template>
             </DropdownMenuItem>
-            <DropdownMenuItem aria-label="Share via X" @select="shareVia('x')">
+            <DropdownMenuItem
+              :aria-label="$t('detail.shareVia', { app: 'X' })"
+              @select="shareVia('x')"
+            >
               <template #icon><Icon name="simple-icons:x" /></template>
             </DropdownMenuItem>
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem @select="copyShareLink">
             <template #icon><Icon name="material-symbols:content-copy-outline" /></template>
-            Copy link
+            {{ $t('detail.copyLink') }}
           </DropdownMenuItem>
         </DropdownMenu>
       </div>
@@ -57,8 +74,7 @@
       <!-- Pending approval banner -->
       <Alert v-if="isPending" tone="warning">
         <template #icon><Icon name="material-symbols:schedule" /></template>
-        Menunggu persetujuan admin.
-        <em class="text-(--text-tertiary)"> / Pending admin approval.</em>
+        {{ $t('detail.pendingApproval') }}
       </Alert>
 
       <!-- QR Code (hidden for pending entries, and gated behind a trust prompt on MCC mismatch) -->
@@ -69,20 +85,19 @@
       <template v-else-if="!isPending && hasMccMismatch">
         <Alert tone="warning">
           <template #icon><Icon name="material-symbols:warning-outline" /></template>
-          <strong>Perhatian:</strong> QRIS ini terdaftar sebagai
-          <strong>{{ qrisInfo?.mccLabel || 'kategori non-keagamaan' }}</strong
-          >, bukan sebagai masjid atau organisasi keagamaan.
-          <em class="block mt-0.5 text-(--text-tertiary)">
-            This QRIS is registered under
-            <strong>{{ qrisInfo?.mccLabel || 'a non-religious category' }}</strong
-            >, not as a mosque or religious organization.
-          </em>
+          <strong>{{ $t('mcc.attention') }}</strong
+          >{{ ' ' }}
+          <i18n-t keypath="mcc.warning" tag="span" scope="global">
+            <template #category
+              ><strong>{{ qrisInfo?.mccLabel || $t('mcc.unknown') }}</strong></template
+            >
+          </i18n-t>
           <NuxtLink
             to="/faq#mcc"
-            class="inline-flex items-center gap-0.5 mt-1 text-(--accent) hover:underline"
+            class="flex w-fit items-center gap-0.5 mt-1 text-(--accent) hover:underline"
           >
             <Icon name="material-symbols:info-outline" class="w-3 h-3" />
-            Apa itu MCC?
+            {{ $t('mcc.what') }}
           </NuxtLink>
         </Alert>
         <div
@@ -93,13 +108,10 @@
             class="text-2xl text-(--text-tertiary)"
           />
           <p class="text-xs text-(--text-secondary)">
-            Kode QR disembunyikan. Tampilkan hanya jika Anda memercayai tujuan donasi ini.
-            <em class="block mt-0.5 text-(--text-tertiary)">
-              QR code hidden. Reveal it only if you trust this donation recipient.
-            </em>
+            {{ $t('detail.qrHidden') }}
           </p>
           <Button variant="secondary" size="sm" @click="qrRevealed = true">
-            Tetap tampilkan QR / <em>Show QR anyway</em>
+            {{ $t('detail.showQr') }}
           </Button>
         </div>
       </template>
@@ -109,14 +121,17 @@
         <QrisInfo v-if="qrisInfo" :info="qrisInfo" />
         <Alert v-else tone="warning">
           <template #icon><Icon name="material-symbols:warning-outline" /></template>
-          QRIS tidak valid — silakan edit atau laporkan. /
-          <em>Invalid QRIS, please edit or report.</em>
+          {{ $t('detail.invalidQris') }}
         </Alert>
 
         <!-- Edit & Delete: only for admins -->
         <div v-if="isAdmin" class="flex gap-2 pt-1">
-          <Button variant="secondary" full-width @click="$emit('edit', location)">Edit</Button>
-          <Button variant="danger" full-width @click="confirmingDelete = true">Delete</Button>
+          <Button variant="secondary" full-width @click="$emit('edit', location)">{{
+            $t('common.edit')
+          }}</Button>
+          <Button variant="danger" full-width @click="confirmingDelete = true">{{
+            $t('common.delete')
+          }}</Button>
         </div>
       </div>
 
@@ -126,7 +141,7 @@
           to="/faq#report"
           class="text-xs text-(--text-tertiary) hover:text-(--danger) transition-colors"
         >
-          Laporkan data tidak akurat / <em>Report inaccurate data</em>
+          {{ $t('detail.report') }}
         </NuxtLink>
       </div>
 
@@ -158,15 +173,20 @@
   <Dialog
     :open="confirmingDelete"
     size="sm"
-    title="Hapus lokasi ini?"
+    :title="$t('detail.deleteTitle')"
     :show-close="false"
     @close="cancelDelete"
   >
-    <p class="text-sm text-(--text-secondary) mb-4">
-      Tindakan ini tidak dapat dibatalkan. Ketik
-      <span class="font-mono font-semibold text-(--danger)">DELETE QRIS</span>
-      untuk mengonfirmasi.
-    </p>
+    <i18n-t
+      keypath="detail.deletePrompt"
+      tag="p"
+      scope="global"
+      class="text-sm text-(--text-secondary) mb-4"
+    >
+      <template #phrase
+        ><span class="font-mono font-semibold text-(--danger)">DELETE QRIS</span></template
+      >
+    </i18n-t>
     <Input
       v-model="deleteConfirmText"
       type="text"
@@ -178,9 +198,9 @@
       {{ deleteError }}
     </p>
     <template #footer>
-      <Button variant="secondary" @click="cancelDelete">Cancel</Button>
+      <Button variant="secondary" @click="cancelDelete">{{ $t('common.cancel') }}</Button>
       <Button variant="danger" :disabled="!canConfirmDelete || deleting" @click="handleDelete">
-        {{ deleting ? 'Deleting...' : 'Confirm' }}
+        {{ deleting ? $t('common.deleting') : $t('common.confirm') }}
       </Button>
     </template>
   </Dialog>
@@ -209,6 +229,7 @@ const emit = defineEmits<{
   deleted: []
 }>()
 
+const { t, localeProperties } = useI18n()
 const { isAdmin } = useAuth()
 const { deleteLocation } = useLocations()
 const { show: showToast } = useToast()
@@ -234,7 +255,7 @@ function shareUrl(): string {
 }
 
 function shareText(): string {
-  return `Yuk zakat & infaq di ${props.location.name} lewat QRIS! Scan QRIS-nya di sini:`
+  return t('detail.shareText', { name: props.location.name })
 }
 
 function shareMessage(): string {
@@ -259,9 +280,9 @@ function shareVia(target: 'whatsapp' | 'telegram' | 'facebook' | 'x') {
 async function copyShareLink() {
   try {
     await navigator.clipboard.writeText(shareUrl())
-    showToast('Link copied.', 'success')
+    showToast(t('detail.linkCopied'), 'success')
   } catch {
-    showToast('Failed to copy link.', 'error')
+    showToast(t('detail.copyFailed'), 'error')
   }
 }
 
@@ -292,7 +313,7 @@ watch(
 )
 
 function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat(localeProperties.value.language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -306,11 +327,11 @@ async function handleDelete() {
   deleteError.value = ''
   try {
     await deleteLocation(props.location.id)
-    showToast('Location deleted.', 'success')
+    showToast(t('detail.deleted'), 'success')
     emit('deleted')
     emit('close')
   } catch (e: any) {
-    deleteError.value = e?.data?.message ?? 'Failed to delete. Please try again.'
+    deleteError.value = t(serverErrorKey(e) ?? 'detail.deleteFailed')
   } finally {
     deleting.value = false
     deleteConfirmText.value = ''

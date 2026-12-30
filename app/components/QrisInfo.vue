@@ -3,19 +3,19 @@
     <!-- Primary fields -->
     <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
       <div>
-        <span class="text-(--text-tertiary)">Merchant</span>
+        <span class="text-(--text-tertiary)">{{ $t('qris.merchant') }}</span>
         <p class="font-medium truncate" :class="valueClass" :title="info.merchantName">
           {{ info.merchantName || '—' }}
         </p>
       </div>
       <div>
-        <span class="text-(--text-tertiary)">Kota / City</span>
+        <span class="text-(--text-tertiary)">{{ $t('qris.city') }}</span>
         <p class="font-medium truncate" :class="valueClass" :title="info.city">
           {{ info.city || '—' }}
         </p>
       </div>
       <div>
-        <span class="text-(--text-tertiary)">Bank</span>
+        <span class="text-(--text-tertiary)">{{ $t('qris.bank') }}</span>
         <p class="font-medium truncate" :class="valueClass" :title="info.bank">
           {{ info.bank || '—' }}
         </p>
@@ -41,28 +41,28 @@
               "
           /></template>
 
-          {{ showMore ? 'Hide details' : 'See more details' }}
+          {{ showMore ? $t('qris.showLess') : $t('qris.showMore') }}
         </Button>
       </template>
       <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
         <div v-if="info.merchantId" class="col-span-2">
-          <span class="text-(--text-tertiary)">Merchant ID</span>
+          <span class="text-(--text-tertiary)">{{ $t('qris.merchantId') }}</span>
           <p class="font-mono truncate" :class="valueClass" :title="info.merchantId">
             {{ info.merchantId }}
           </p>
         </div>
         <div v-if="info.type">
-          <span class="text-(--text-tertiary)">Tipe QRIS</span>
+          <span class="text-(--text-tertiary)">{{ $t('qris.type') }}</span>
           <p class="font-medium" :class="valueClass">
-            {{ info.type === 'static' ? 'Statis' : 'Dinamis' }}
+            {{ info.type === 'static' ? $t('qris.static') : $t('qris.dynamic') }}
           </p>
         </div>
         <div v-if="info.postalCode">
-          <span class="text-(--text-tertiary)">Kode Pos</span>
+          <span class="text-(--text-tertiary)">{{ $t('qris.postalCode') }}</span>
           <p class="font-medium" :class="valueClass">{{ info.postalCode }}</p>
         </div>
         <div v-if="info.amount" class="col-span-2">
-          <span class="text-(--text-tertiary)">Nominal</span>
+          <span class="text-(--text-tertiary)">{{ $t('qris.amount') }}</span>
           <p class="font-medium" :class="valueClass">
             Rp {{ Number(info.amount).toLocaleString('id-ID') }}
           </p>

@@ -3,7 +3,18 @@ import tailwindcss from '@tailwindcss/vite'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  modules: ['@nuxt/icon', '@vite-pwa/nuxt', '@nuxt/eslint'],
+  modules: ['@nuxt/icon', '@nuxtjs/i18n', '@vite-pwa/nuxt', '@nuxt/eslint'],
+  i18n: {
+    // One URL per page in both languages, so shared /?id= links keep working.
+    strategy: 'no_prefix',
+    defaultLocale: 'id',
+    locales: [
+      { code: 'id', language: 'id-ID', name: 'Bahasa Indonesia', file: 'id.json' },
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },
+    ],
+    // The choice is restored by app/plugins/language.ts
+    detectBrowserLanguage: false,
+  },
   devtools: { enabled: true },
   // JLDS components are imported explicitly via their index.ts barrels, so keep
   // them out of Nuxt's component auto-import (avoids duplicate-name warnings).
@@ -35,7 +46,8 @@ export default defineNuxtConfig({
     manifest: {
       name: 'InfaQRIS',
       short_name: 'InfaQRIS',
-      description: 'Crowdsourced QRIS location tracker',
+      description: 'Peta crowdsource lokasi QRIS masjid dan mushola di Indonesia',
+      lang: 'id',
       theme_color: '#157053',
       background_color: '#ffffff',
       display: 'standalone',
