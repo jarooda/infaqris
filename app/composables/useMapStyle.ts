@@ -40,10 +40,12 @@ export const MAP_STYLE_OPTIONS: { key: MapStyle; icon: string }[] = [
 ]
 
 export const useMapStyle = () => {
-  const style = useState<MapStyle>('map_style', () => 'osm')
+  const { isDark } = useTheme()
+  const picked = useState<MapStyle | null>('map_style', () => null)
+  const style = computed<MapStyle>(() => picked.value ?? (isDark.value ? 'dark' : 'osm'))
 
   function setStyle(s: MapStyle) {
-    style.value = s
+    picked.value = s
     if (import.meta.client) {
       localStorage.setItem('map_style', s)
     }
@@ -53,7 +55,7 @@ export const useMapStyle = () => {
     if (import.meta.client) {
       const saved = localStorage.getItem('map_style') as MapStyle | null
       if (saved === 'osm' || saved === 'satellite' || saved === 'dark') {
-        style.value = saved
+        picked.value = saved
       }
     }
   }
