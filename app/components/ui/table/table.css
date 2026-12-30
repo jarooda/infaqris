@@ -2,6 +2,11 @@
   width: 100%;
   overflow-x: auto;
 }
+/* A scrolling wrapper would trap the sticky header, so it sticks to the nearest scrolling
+   ancestor (or the page) instead, which then also scrolls a wide table sideways. */
+.jl-table-wrap:has(> .jl-table--sticky) {
+  overflow-x: visible;
+}
 .jl-table {
   width: 100%;
   border-collapse: separate;
@@ -31,7 +36,7 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-wide);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   background: var(--surface-sunken);
   white-space: nowrap;
   user-select: none;
@@ -43,25 +48,22 @@
   border-top-right-radius: var(--radius-lg);
 }
 
-.jl-th--right {
+/* Prefixed with .jl-table to beat the base `.jl-table th, .jl-table td` rules. */
+.jl-table .jl-th--right,
+.jl-table .jl-td--right {
   text-align: right;
 }
-.jl-th--center {
+.jl-table .jl-th--center,
+.jl-table .jl-td--center {
   text-align: center;
 }
-.jl-td--right {
-  text-align: right;
-}
-.jl-td--center {
-  text-align: center;
-}
-.jl-td--num,
-.jl-th--num {
+.jl-table .jl-td--num,
+.jl-table .jl-th--num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
-.jl-th--num {
+.jl-table .jl-th--num {
   font-family: var(--font-sans);
 }
 
@@ -118,4 +120,19 @@
 }
 .jl-table__body tr.jl-tr--selected:hover {
   background: var(--accent-muted);
+}
+
+.jl-table .jl-th--select,
+.jl-table .jl-td--select {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: var(--space-2);
+}
+.jl-table__check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  display: block;
+  accent-color: var(--accent);
+  cursor: pointer;
 }

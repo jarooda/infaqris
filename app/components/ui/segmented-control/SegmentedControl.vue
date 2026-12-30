@@ -93,5 +93,3 @@ const cls = computed(() =>
     </button>
   </div>
 </template>
-
-<style src="./segmented-control.css"></style>

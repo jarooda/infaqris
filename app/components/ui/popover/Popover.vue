@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { useAnchoredPopup } from '../anchored-popup'
 
 type Side = 'bottom' | 'top'
@@ -32,11 +32,12 @@ const open = computed(() => (isControlled.value ? props.open! : internal.value))
 
 // The panel is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
 // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-const { anchorRef, popupRef, contains } = useAnchoredPopup({
+const { anchorRef, popupRef } = useAnchoredPopup({
   open,
   side: props.side,
   align: props.align,
   gap: 8,
+  onDismiss: () => close(),
 })
 
 function setOpen(v: boolean) {
@@ -45,27 +46,6 @@ function setOpen(v: boolean) {
 }
 const toggle = () => setOpen(!open.value)
 const close = () => setOpen(false)
-
-function onDown(e: MouseEvent) {
-  // `contains` covers the teleported panel as well as the trigger.
-  if (!contains(e.target as Node)) close()
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') close()
-}
-watch(open, (v) => {
-  if (v) {
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-  } else {
-    document.removeEventListener('mousedown', onDown)
-    document.removeEventListener('keydown', onKey)
-  }
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', onDown)
-  document.removeEventListener('keydown', onKey)
-})
 
 const origin = computed(() => `${props.side === 'top' ? 'bottom' : 'top'} ${props.align}`)
 const popStyle = computed(() => ({

@@ -29,13 +29,7 @@
     </div>
 
     <!-- Extra fields -->
-    <Collapsible
-      v-if="hasExtra"
-      :open="showMore"
-      variant="ghost"
-      chevron-position="none"
-      @update:open="showMore = $event"
-    >
+    <Collapsible v-if="hasExtra" :open="showMore" variant="ghost" @update:open="showMore = $event">
       <template #trigger>
         <Button variant="secondary" size="sm">
           <template #icon
@@ -97,3 +91,14 @@ const hasExtra = computed(
   () => !!(props.info.merchantId || props.info.type || props.info.postalCode || props.info.amount),
 )
 </script>
+
+<style scoped>
+/* The trigger button already carries its own arrow icon. */
+:deep(.jl-collapsible__chevron) {
+  display: none;
+}
+/* Line the button up with the fields around it. */
+:deep(.jl-collapsible__trigger) {
+  padding-inline: 0;
+}
+</style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from 'vue'
+import { computed, useSlots, Comment, Fragment, type VNode } from 'vue'
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
@@ -14,7 +14,12 @@ const props = withDefaults(
 const SIZES: Record<AvatarSize, number> = { xs: 22, sm: 28, md: 36, lg: 48, xl: 64 }
 
 const slots = useSlots()
-const items = computed(() => (slots.default ? slots.default() : []))
+// `v-for` arrives as one Fragment and a false `v-if` as a Comment.
+const flatten = (nodes: VNode[]): VNode[] =>
+  nodes.flatMap((n) =>
+    n.type === Fragment ? flatten(n.children as VNode[]) : n.type === Comment ? [] : [n],
+  )
+const items = computed(() => flatten(slots.default?.() ?? []))
 const shown = computed(() => (props.max ? items.value.slice(0, props.max) : items.value))
 const extra = computed(() => (props.max ? items.value.length - shown.value.length : 0))
 const px = computed(() => (typeof props.size === 'number' ? props.size : (SIZES[props.size] ?? 36)))
@@ -32,5 +37,3 @@ const px = computed(() => (typeof props.size === 'number' ? props.size : (SIZES[
     </span>
   </span>
 </template>
-
-<style src="./avatar.css"></style>

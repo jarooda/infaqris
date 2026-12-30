@@ -27,5 +27,3 @@ const cls = computed(() =>
     </table>
   </div>
 </template>
-
-<style src="./table.css"></style>

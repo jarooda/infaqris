@@ -47,5 +47,3 @@ const color = computed(() =>
     </svg>
   </span>
 </template>
-
-<style src="./spinner.css"></style>

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
-export type ToastTone = 'success' | 'warning' | 'danger' | 'info'
+export type ToastTone = 'success' | 'warning' | 'danger' | 'info' | 'loading'
 
 export interface ToastOptions {
   title?: string
@@ -39,6 +39,37 @@ export const toast = Object.assign(
     danger: (description: string, opts?: ToastOptions) =>
       add({ tone: 'danger', description, ...opts }),
     info: (description: string, opts?: ToastOptions) => add({ tone: 'info', description, ...opts }),
+    loading: (description: string, opts?: ToastOptions) =>
+      add({ tone: 'loading', description, duration: Infinity, ...opts }),
+    promise: <T,>(
+      promise: Promise<T> | (() => Promise<T>),
+      msgs: {
+        loading?: string
+        success?: string | ((data: T) => string)
+        error?: string | ((err: unknown) => string)
+      } = {},
+    ) => {
+      const id = add({
+        tone: 'loading',
+        description: msgs.loading ?? 'Loading…',
+        duration: Infinity,
+      })
+      // Dismissed while loading: leave it dismissed.
+      const settle = (next: ToastOptions) => {
+        if (toasts.value.some((t) => t.id === id)) add({ ...next, id, duration: 4500 })
+      }
+      const p = typeof promise === 'function' ? promise() : promise
+      Promise.resolve(p)
+        .then((data) => {
+          const m = typeof msgs.success === 'function' ? msgs.success(data) : msgs.success
+          settle({ tone: 'success', description: m ?? 'Done' })
+        })
+        .catch((err) => {
+          const m = typeof msgs.error === 'function' ? msgs.error(err) : msgs.error
+          settle({ tone: 'danger', description: m ?? 'Something went wrong' })
+        })
+      return id
+    },
     dismiss: (id: number) => removeToast(id),
   },
 )
@@ -53,7 +84,8 @@ const props = withDefaults(
 )
 
 const leaving = ref<Set<number>>(new Set())
-const scheduled = new Set<number>()
+/** The record each id's timer was started for: a loading toast is replaced under the same id. */
+const scheduled = new Map<number, ToastRecord>()
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 
 function dismiss(id: number) {
@@ -62,8 +94,7 @@ function dismiss(id: number) {
   leaving.value = next
   setTimeout(() => {
     removeToast(id)
-    scheduled.delete(id)
-    timers.delete(id)
+    leaving.value = new Set([...leaving.value].filter((x) => x !== id))
   }, 180)
 }
 function onAction(t: ToastRecord) {
@@ -74,9 +105,16 @@ function onAction(t: ToastRecord) {
 watch(
   toasts,
   (list) => {
+    for (const id of [...scheduled.keys()]) {
+      if (list.some((t) => t.id === id)) continue
+      clearTimeout(timers.get(id))
+      timers.delete(id)
+      scheduled.delete(id)
+    }
     list.forEach((t) => {
-      if (scheduled.has(t.id)) return
-      scheduled.add(t.id)
+      if (scheduled.get(t.id) === t) return
+      clearTimeout(timers.get(t.id))
+      scheduled.set(t.id, t)
       if (t.duration === Infinity || t.duration === 0) return
       timers.set(
         t.id,
@@ -103,7 +141,10 @@ const ordered = computed(() =>
       role="status"
       :data-leaving="leaving.has(t.id) || undefined"
     >
-      <span v-if="t.tone" class="jl-toast__icon">
+      <span v-if="t.tone === 'loading'" class="jl-toast__icon">
+        <span class="jl-toast__spin" aria-hidden="true" />
+      </span>
+      <span v-else-if="t.tone" class="jl-toast__icon">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.35" />
           <template v-if="t.tone === 'success'">
@@ -149,5 +190,3 @@ const ordered = computed(() =>
     </div>
   </div>
 </template>
-
-<style src="./toast.css"></style>

@@ -26,6 +26,30 @@
   border-radius: 50%;
   background: currentColor;
 }
+.jl-badge__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 1px;
+  margin-right: -3px;
+  padding: 0;
+  width: 1.15em;
+  height: 1.15em;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.jl-badge__remove:hover {
+  opacity: 1;
+}
+.jl-badge__remove svg {
+  width: 0.8em;
+  height: 0.8em;
+}
 
 .jl-badge--neutral {
   background: var(--surface-muted);
@@ -54,25 +78,25 @@
 
 .jl-badge--solid.jl-badge--neutral {
   background: var(--neutral-700);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-badge--solid.jl-badge--brand {
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-badge--solid.jl-badge--success {
   background: var(--success);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-badge--solid.jl-badge--warning {
   background: var(--warning);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-badge--solid.jl-badge--danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-badge--solid.jl-badge--info {
   background: var(--info);
-  color: #fff;
+  color: var(--text-on-brand);
 }

@@ -4,7 +4,7 @@
 }
 .jl-menu__pop {
   position: absolute;
-  z-index: 60;
+  z-index: 130; /* above Dialog 100, Drawer 110, CommandPalette 120; below Toast 200 */
   min-width: 200px;
   background: var(--surface-overlay);
   border: 1px solid var(--border-subtle);
@@ -51,7 +51,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 .jl-menu__sep {
   height: 1px;
@@ -101,6 +101,26 @@
   width: 16px;
   height: 16px;
 }
+.jl-menu__item-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  opacity: 0;
+}
+.jl-menu__item[aria-checked='true'] .jl-menu__item-check {
+  opacity: 1;
+}
+.jl-menu__item-check svg {
+  width: 15px;
+  height: 15px;
+}
+.jl-menu__item-check--radio {
+  color: var(--accent);
+}
 .jl-menu__item-label {
   flex: 1;
   min-width: 0;
@@ -110,7 +130,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: 0.02em;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 .jl-menu__item--danger {
   color: var(--danger-text);
@@ -121,4 +141,43 @@
 .jl-menu__item--danger:hover,
 .jl-menu__item--danger:focus-visible {
   background: var(--danger-subtle);
+}
+
+/* Responsive — Tier 2 "Promote". Below mobile (--bp-mobile 600px) the menu opens
+   as a full-width bottom sheet with roomier touch rows. Same toggle / close API. */
+@media (max-width: 600px) {
+  .jl-menu__pop,
+  .jl-menu__pop[data-side='top'],
+  .jl-menu__pop[data-side='bottom'],
+  .jl-menu__pop[data-align='start'],
+  .jl-menu__pop[data-align='end'] {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
+    animation-name: jl-menu-sheet;
+  }
+  .jl-menu__item {
+    padding: var(--space-3);
+  }
+}
+@keyframes jl-menu-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jl-menu__pop {
+    animation: none;
+  }
 }

@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref, provide, computed, onMounted, type Ref } from 'vue'
+import { ref, shallowRef, provide, computed, watch, type Ref } from 'vue'
+
+export interface ResizablePanelEntry {
+  defaultSize?: number
+  minSize?: number
+  el?: HTMLElement | null
+}
 
 export interface ResizableCtx {
   horizontal: Ref<boolean>
   sizes: Ref<number[]>
-  count: Ref<number>
-  register: (config: { defaultSize?: number; minSize?: number }) => number
+  panels: Ref<ResizablePanelEntry[]>
   startDrag: (e: PointerEvent, i: number) => void
   onMove: (e: PointerEvent) => void
   endDrag: (e: PointerEvent) => void
@@ -20,27 +25,28 @@ const emit = defineEmits<{ (e: 'resize', sizes: number[]): void }>()
 
 const horizontal = computed(() => props.direction === 'horizontal')
 const container = ref<HTMLElement | null>(null)
-const configs: { defaultSize?: number; minSize?: number }[] = []
+/** The mounted panels, in DOM order. */
+const panels = shallowRef<ResizablePanelEntry[]>([])
 const sizes = ref<number[]>([])
-const count = ref(0)
-
-function register(config: { defaultSize?: number; minSize?: number }) {
-  configs.push(config)
-  count.value = configs.length
-  return configs.length - 1
-}
 
 function mins() {
-  return configs.map((c) => (c.minSize != null ? c.minSize : 8))
+  return panels.value.map((c) => (c.minSize != null ? c.minSize : 8))
 }
 
-onMounted(() => {
-  const explicit = configs.map((c) => (c.defaultSize != null ? c.defaultSize : null))
-  const given = explicit.filter((v): v is number => v != null).reduce((a, b) => a + b, 0)
-  const missing = explicit.filter((v) => v == null).length
-  const fill = missing > 0 ? (100 - given) / missing : 0
-  sizes.value = explicit.map((v) => (v != null ? v : fill))
-})
+watch(
+  panels,
+  (list) => {
+    const explicit = list.map((c) => c.defaultSize ?? null)
+    const given = explicit.reduce<number>((a, b) => a + (b ?? 0), 0)
+    const missing = explicit.filter((v) => v == null).length
+    const fill = given < 100 ? (100 - given) / missing : 100 / list.length
+    const all = explicit.map((v) => v ?? fill)
+    // Defaults that don't add up to 100 (a panel was added or removed) are scaled to fit.
+    const total = all.reduce((a, b) => a + b, 0)
+    sizes.value = all.map((v) => (v / total) * 100)
+  },
+  { flush: 'post' },
+)
 
 let drag: { i: number; start: number; total: number; sizes: number[] } | null = null
 
@@ -101,8 +107,7 @@ function onKey(e: KeyboardEvent, i: number) {
 provide<ResizableCtx>('jlResizable', {
   horizontal,
   sizes,
-  count,
-  register,
+  panels,
   startDrag,
   onMove,
   endDrag,
@@ -115,5 +120,3 @@ provide<ResizableCtx>('jlResizable', {
     <slot />
   </div>
 </template>
-
-<style src="./resizable.css"></style>

@@ -62,5 +62,3 @@ const cls = computed(() =>
     </button>
   </div>
 </template>
-
-<style src="./banner.css"></style>

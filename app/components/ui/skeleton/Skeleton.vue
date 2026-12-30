@@ -45,5 +45,3 @@ const resolved = computed(() => {
     aria-hidden="true"
   />
 </template>
-
-<style src="./skeleton.css"></style>

@@ -4,7 +4,7 @@
 }
 .jl-popover__pop {
   position: absolute;
-  z-index: 70;
+  z-index: 130; /* above Dialog 100, Drawer 110, CommandPalette 120; below Toast 200 */
   background: var(--surface-overlay);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
@@ -128,9 +128,6 @@
     border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
     padding-bottom: calc(var(--_pad, var(--space-4)) + var(--safe-bottom));
     animation-name: jl-popover-sheet;
-    /* Above the Leaflet map + its controls (z-1000) and the FAB (z-1001), same as
-       the Drawer's bottom-sheet overlay — otherwise the FAB floats over the sheet. */
-    z-index: 2010;
   }
   .jl-popover__arrow {
     display: none;

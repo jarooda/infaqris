@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'subtle' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
@@ -19,14 +21,16 @@ const props = withDefaults(
   },
 )
 
-const cls = [
-  'jl-btn',
-  `jl-btn--${props.variant}`,
-  `jl-btn--${props.size}`,
-  props.fullWidth ? 'jl-btn--block' : '',
-]
-  .filter(Boolean)
-  .join(' ')
+const cls = computed(() =>
+  [
+    'jl-btn',
+    `jl-btn--${props.variant}`,
+    `jl-btn--${props.size}`,
+    props.fullWidth ? 'jl-btn--block' : '',
+  ]
+    .filter(Boolean)
+    .join(' '),
+)
 </script>
 
 <template>
@@ -36,5 +40,3 @@ const cls = [
     <slot name="trailing-icon" />
   </button>
 </template>
-
-<style src="./button.css"></style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type CSSProperties } from 'vue'
 
 const props = defineProps<{
   /** Fixed column count. Omit for a responsive auto-fit grid. */
@@ -7,7 +7,9 @@ const props = defineProps<{
 }>()
 
 const style = computed(() =>
-  props.columns ? { gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } : undefined,
+  props.columns
+    ? ({ '--_cols': `repeat(${props.columns}, minmax(0, 1fr))` } as CSSProperties)
+    : undefined,
 )
 </script>
 
@@ -16,5 +18,3 @@ const style = computed(() =>
     <slot />
   </div>
 </template>
-
-<style src="./stat.css"></style>

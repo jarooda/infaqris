@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, onBeforeUnmount } from 'vue'
+import { watch, onMounted, onBeforeUnmount } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -8,8 +8,10 @@ const props = withDefaults(
     description?: string
     size?: 'sm' | 'md' | 'lg'
     showClose?: boolean
+    /** Below --bp-mobile, render as a bottom sheet ("sheet", default) or stay centered ("center"). */
+    mobile?: 'sheet' | 'center'
   }>(),
-  { title: '', description: '', size: 'md', showClose: true },
+  { title: '', description: '', size: 'md', showClose: true, mobile: 'sheet' },
 )
 
 const emit = defineEmits<{ close: []; 'update:open': [open: boolean] }>()
@@ -19,20 +21,20 @@ function close() {
   emit('update:open', false)
 }
 function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') close()
+  if (e.key === 'Escape' && !e.defaultPrevented) close()
 }
-watch(
-  () => props.open,
-  (v) => {
-    if (v) document.addEventListener('keydown', onKey)
-    else document.removeEventListener('keydown', onKey)
-  },
-)
+function sync(open: boolean) {
+  if (open) document.addEventListener('keydown', onKey)
+  else document.removeEventListener('keydown', onKey)
+}
+watch(() => props.open, sync)
+// Not `immediate`: that would also run during SSR, where there is no document.
+onMounted(() => sync(props.open))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div v-if="open" class="jl-dialog__overlay" @mousedown.self="close">
+  <div v-if="open" class="jl-dialog__overlay" :data-mobile="mobile" @mousedown.self="close">
     <div :class="['jl-dialog', `jl-dialog--${size}`]" role="dialog" aria-modal="true">
       <div v-if="title || showClose" class="jl-dialog__header">
         <div class="jl-dialog__header-text">
@@ -61,5 +63,3 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
     </div>
   </div>
 </template>
-
-<style src="./dialog.css"></style>

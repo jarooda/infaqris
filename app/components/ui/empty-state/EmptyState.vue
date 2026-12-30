@@ -51,5 +51,3 @@ const cls = computed(() =>
     <div v-if="slots.actions" class="jl-empty__actions"><slot name="actions" /></div>
   </div>
 </template>
-
-<style src="./empty-state.css"></style>

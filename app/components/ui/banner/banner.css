@@ -108,7 +108,7 @@
 
 /* Solid variants */
 .jl-banner--solid {
-  color: #fff;
+  color: var(--text-on-brand);
 }
 .jl-banner--solid.jl-banner--info {
   background: var(--info);

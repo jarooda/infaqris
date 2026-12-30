@@ -24,5 +24,3 @@ withDefaults(
     <div v-else-if="hint" class="jl-field__hint">{{ hint }}</div>
   </div>
 </template>
-
-<style src="./field.css"></style>

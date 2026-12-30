@@ -7,16 +7,33 @@ const props = withDefaults(
     pageCount: number
     total?: number
     pageSize?: number
+    /** Rows-per-page options; renders a selector when provided. */
+    pageSizeOptions?: number[]
     siblingCount?: number
     showSummary?: boolean
   }>(),
-  { page: 1, total: undefined, pageSize: undefined, siblingCount: 1, showSummary: false },
+  {
+    page: 1,
+    total: undefined,
+    pageSize: undefined,
+    pageSizeOptions: undefined,
+    siblingCount: 1,
+    showSummary: false,
+  },
 )
 
 const emit = defineEmits<{
   'update:page': [page: number]
   change: [page: number]
+  'update:pageSize': [size: number]
+  pageSizeChange: [size: number]
 }>()
+
+function onSize(e: Event) {
+  const size = Number((e.target as HTMLSelectElement).value)
+  emit('update:pageSize', size)
+  emit('pageSizeChange', size)
+}
 
 function go(p: number) {
   if (p >= 1 && p <= props.pageCount && p !== props.page) {
@@ -42,7 +59,9 @@ const pages = computed<(number | '…')[]>(() => {
 })
 
 const hasSummary = computed(() => props.total != null && props.pageSize != null)
-const from = computed(() => (hasSummary.value ? (props.page - 1) * props.pageSize! + 1 : 0))
+const from = computed(() =>
+  hasSummary.value ? Math.min((props.page - 1) * props.pageSize! + 1, props.total!) : 0,
+)
 const to = computed(() =>
   hasSummary.value ? Math.min(props.page * props.pageSize!, props.total!) : 0,
 )
@@ -104,7 +123,11 @@ const to = computed(() =>
         </svg>
       </button>
     </div>
+    <label v-if="pageSizeOptions && pageSizeOptions.length" class="jl-pagination__size">
+      <span>Rows</span>
+      <select :value="pageSize" aria-label="Rows per page" @change="onSize">
+        <option v-for="n in pageSizeOptions" :key="n" :value="n">{{ n }}</option>
+      </select>
+    </label>
   </nav>
 </template>
-
-<style src="./pagination.css"></style>
