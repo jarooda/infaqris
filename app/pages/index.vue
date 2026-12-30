@@ -77,6 +77,20 @@
       />
     </ClientOnly>
 
+    <!-- Dead shared link -->
+    <Dialog
+      :open="linkNotFound && !selected"
+      size="sm"
+      :title="$t('home.notFoundTitle')"
+      :description="$t('home.notFoundDescription')"
+      :show-close="false"
+      @close="dismissNotFound"
+    >
+      <template #footer>
+        <Button variant="primary" @click="dismissNotFound">{{ $t('home.notFoundAction') }}</Button>
+      </template>
+    </Dialog>
+
     <!-- Edit modal -->
     <EditLocationModal
       v-if="editTarget"
@@ -100,6 +114,8 @@
 
 <script setup lang="ts">
 import type { QrisLocation } from '~/types'
+import { Button } from '~/components/ui/button'
+import { Dialog } from '~/components/ui/dialog'
 import { SegmentedControl } from '~/components/ui/segmented-control'
 import { Resizable, ResizablePanel } from '~/components/ui/resizable'
 
@@ -108,7 +124,7 @@ const route = useRoute()
 const router = useRouter()
 const runtimeConfig = useRuntimeConfig()
 
-const { locations, refresh: refreshLocations } = useLocations()
+const { locations, loaded, refresh: refreshLocations } = useLocations()
 const { user, fetchUser, login } = useAuth()
 const { init: initTheme } = useTheme()
 const { setSort, hasSaved: hasSavedSort } = useSortPreference()
@@ -222,6 +238,24 @@ const selected = computed(() =>
     ? ((locations.value ?? []).find((l) => l.id === selectedId.value) ?? null)
     : null,
 )
+
+// Checked once per opened link, so deleting the open location doesn't trigger it.
+const linkNotFound = ref(false)
+watch(
+  () => loaded.value && !!selectedId.value,
+  (ready) => {
+    if (ready && idNotFound.value && !selected.value) linkNotFound.value = true
+  },
+)
+useModalFocus(
+  () => linkNotFound.value && !selected.value,
+  () => t('home.notFoundTitle'),
+)
+
+function dismissNotFound() {
+  linkNotFound.value = false
+  selectedId.value = null
+}
 
 function selectLocation(loc: QrisLocation) {
   selectedId.value = loc.id

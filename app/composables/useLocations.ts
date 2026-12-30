@@ -13,6 +13,7 @@ import {
 const locations = ref<LocalLocation[]>([])
 const pending = ref(true)
 const loadError = ref(false)
+const loaded = ref(false) // the server has answered at least once
 let _loaded = false
 
 async function loadFromCache() {
@@ -45,6 +46,7 @@ async function fetchFromServer() {
     ]
     locations.value = merged
     loadError.value = false
+    loaded.value = true
   } catch {
     // Offline — keep cached data as-is
     loadError.value = true
@@ -219,5 +221,14 @@ export const useLocations = () => {
     await fetchFromServer()
   }
 
-  return { locations, pending, loadError, addLocation, updateLocation, deleteLocation, refresh }
+  return {
+    locations,
+    pending,
+    loadError,
+    loaded,
+    addLocation,
+    updateLocation,
+    deleteLocation,
+    refresh,
+  }
 }

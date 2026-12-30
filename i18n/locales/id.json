@@ -32,7 +32,14 @@
     "privacyTitle": "Kebijakan Privasi — InfaQRIS",
     "privacyDescription": "Kebijakan privasi InfaQRIS — apa yang kami kumpulkan, bagaimana digunakan, dan hak Anda."
   },
-  "home": { "list": "Daftar", "map": "Peta", "add": "Tambah QRIS" },
+  "home": {
+    "list": "Daftar",
+    "map": "Peta",
+    "add": "Tambah QRIS",
+    "notFoundTitle": "Lokasi tidak ditemukan",
+    "notFoundDescription": "Lokasi dari tautan ini mungkin sudah dihapus atau belum disetujui.",
+    "notFoundAction": "Lihat semua lokasi"
+  },
   "list": {
     "offline": "Anda sedang offline — perubahan akan dikirim saat koneksi kembali",
     "syncing": "Menyinkronkan...",

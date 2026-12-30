@@ -32,7 +32,14 @@
     "privacyTitle": "Privacy Policy — InfaQRIS",
     "privacyDescription": "InfaQRIS privacy policy — what we collect, how it is used, and your rights."
   },
-  "home": { "list": "List", "map": "Map", "add": "Add QRIS" },
+  "home": {
+    "list": "List",
+    "map": "Map",
+    "add": "Add QRIS",
+    "notFoundTitle": "Location not found",
+    "notFoundDescription": "The location behind this link may have been deleted or not approved yet.",
+    "notFoundAction": "See all locations"
+  },
   "list": {
     "offline": "You're offline — changes will sync when reconnected",
     "syncing": "Syncing...",
