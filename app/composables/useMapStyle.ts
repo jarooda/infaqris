@@ -5,6 +5,7 @@ export interface TileConfig {
   attribution: string
   maxZoom: number
   subdomains?: string
+  className?: string
 }
 
 export const MAP_TILE_CONFIGS: Record<MapStyle, TileConfig> = {
@@ -22,26 +23,29 @@ export const MAP_TILE_CONFIGS: Record<MapStyle, TileConfig> = {
     maxZoom: 19,
   },
   dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
-    subdomains: 'abcd',
+    subdomains: 'abc',
+    className: 'map-tiles-dark',
   },
 }
 
 // Shared by MapView and LocationPicker for the layer switcher
-export const MAP_STYLE_OPTIONS: { key: MapStyle; label: string; icon: string }[] = [
-  { key: 'osm', label: 'Map', icon: 'material-symbols:map' },
-  { key: 'satellite', label: 'Satellite', icon: 'material-symbols:satellite-alt' },
-  { key: 'dark', label: 'Dark', icon: 'material-symbols:dark-mode' },
+export const MAP_STYLE_OPTIONS: { key: MapStyle; icon: string }[] = [
+  { key: 'osm', icon: 'material-symbols:map' },
+  { key: 'satellite', icon: 'material-symbols:satellite-alt' },
+  { key: 'dark', icon: 'material-symbols:dark-mode' },
 ]
 
 export const useMapStyle = () => {
-  const style = useState<MapStyle>('map_style', () => 'osm')
+  const { isDark } = useTheme()
+  const picked = useState<MapStyle | null>('map_style', () => null)
+  const style = computed<MapStyle>(() => picked.value ?? (isDark.value ? 'dark' : 'osm'))
 
   function setStyle(s: MapStyle) {
-    style.value = s
+    picked.value = s
     if (import.meta.client) {
       localStorage.setItem('map_style', s)
     }
@@ -51,7 +55,7 @@ export const useMapStyle = () => {
     if (import.meta.client) {
       const saved = localStorage.getItem('map_style') as MapStyle | null
       if (saved === 'osm' || saved === 'satellite' || saved === 'dark') {
-        style.value = saved
+        picked.value = saved
       }
     }
   }

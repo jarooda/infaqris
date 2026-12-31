@@ -12,13 +12,15 @@
   >
     <div class="location-card__inner">
       <div class="flex items-center gap-1.5 min-w-0">
-        <p class="font-medium text-(--text-primary) truncate">{{ location.name }}</p>
+        <p class="font-medium text-(--text-primary) truncate">
+          {{ location.name }}
+        </p>
         <!-- Offline sync pending -->
         <Icon
           v-if="location._pending"
           name="material-symbols:schedule"
           class="text-xs text-(--warning) shrink-0"
-          title="Pending sync"
+          :title="$t('card.pendingSync')"
         />
         <!-- Moderation pending -->
         <Badge
@@ -26,16 +28,13 @@
           color="warning"
           pill
           class="shrink-0"
-          title="Menunggu persetujuan admin / Pending admin approval"
+          :title="$t('card.pendingApproval')"
         >
-          pending
+          {{ $t('card.pending') }}
         </Badge>
       </div>
-      <p
-        v-if="location.description"
-        class="text-sm italic text-(--text-secondary) mt-0.5 line-clamp-2"
-      >
-        &ldquo;{{ location.description }}&rdquo;
+      <p v-if="location.description" class="text-sm text-(--text-secondary) mt-0.5 line-clamp-2">
+        {{ location.description }}
       </p>
       <p class="text-xs text-(--text-tertiary) mt-1">
         <span v-if="city">{{ city }}</span>
@@ -60,6 +59,8 @@ const props = defineProps<{
 
 defineEmits<{ click: [] }>()
 
+const { t } = useI18n()
+
 const city = computed(() => parseQris(props.location.qris)?.city || null)
 
 const distanceLabel = computed(() => {
@@ -74,7 +75,9 @@ const distanceLabel = computed(() => {
       Math.cos((props.location.latitude * Math.PI) / 180) *
       Math.sin(dLng / 2) ** 2
   const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return km < 1 ? `${Math.round(km * 1000)} m away` : `${km.toFixed(1)} km away`
+  return km < 1
+    ? t('card.metersAway', { distance: Math.round(km * 1000) })
+    : t('card.kmAway', { distance: km.toFixed(1) })
 })
 </script>
 

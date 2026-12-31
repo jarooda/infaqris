@@ -1,11 +1,11 @@
 <template>
-  <Dialog :open="true" title="Edit QRIS" @close="$emit('close')">
+  <Dialog :open="true" :title="$t('form.editTitle')" @close="$emit('close')">
     <div class="space-y-4 pb-2">
-      <Field label="Name" required html-for="edit-name">
+      <Field :label="$t('form.name')" :hint="$t('form.nameHint')" required html-for="edit-name">
         <Input id="edit-name" v-model="form.name" type="text" maxlength="100" disabled />
       </Field>
 
-      <Field label="Description" html-for="edit-desc">
+      <Field :label="$t('form.description')" html-for="edit-desc">
         <Textarea id="edit-desc" v-model="form.description" rows="3" maxlength="100" />
       </Field>
 
@@ -20,18 +20,16 @@
             "
           >
             <p v-if="qrisReplaced" class="text-xs font-medium text-(--success-text) mb-2">
-              New QRIS captured
+              {{ $t('form.newQris') }}
             </p>
             <QrisInfo v-if="parsedQris" :info="parsedQris" :highlight="qrisReplaced" />
             <div v-else class="flex items-center gap-2 text-xs text-(--warning-text)">
               <Icon name="material-symbols:warning-outline" class="w-4 h-4 shrink-0" />
-              <span
-                >QRIS tidak valid — silakan ganti. / <em>Invalid QRIS, please replace.</em></span
-              >
+              <span>{{ $t('form.invalidQris') }}</span>
             </div>
           </div>
           <Button variant="ghost" size="sm" class="mt-1.5" @click="replacingQr = true">
-            {{ qrisReplaced ? 'Replace again' : 'Replace QR code' }}
+            {{ qrisReplaced ? $t('form.replaceAgain') : $t('form.replaceQr') }}
           </Button>
         </template>
 
@@ -39,13 +37,13 @@
           <ClientOnly>
             <QrScanner @scanned="onQrisScanned" />
           </ClientOnly>
-          <Button variant="ghost" size="sm" class="mt-2" @click="replacingQr = false"
-            >Cancel</Button
-          >
+          <Button variant="ghost" size="sm" class="mt-2" @click="replacingQr = false">{{
+            $t('common.cancel')
+          }}</Button>
         </template>
       </Field>
 
-      <Field label="Location">
+      <Field :label="$t('form.location')">
         <ClientOnly>
           <LocationPicker
             v-model="form.location"
@@ -60,7 +58,7 @@
 
     <template #footer>
       <Button variant="primary" full-width :disabled="!canSubmit || saving" @click="submit">
-        {{ saving ? 'Saving...' : 'Save Changes' }}
+        {{ saving ? $t('common.saving') : $t('form.saveChanges') }}
       </Button>
     </template>
   </Dialog>
@@ -82,8 +80,14 @@ const emit = defineEmits<{
   updated: []
 }>()
 
+const { t, locale } = useI18n()
+useModalFocus(
+  () => true,
+  () => t('form.editTitle'),
+)
 const { updateLocation, locations } = useLocations()
 const { show: showToast } = useToast()
+const { isOnline } = useNetworkStatus()
 const runtimeConfig = useRuntimeConfig()
 const saving = ref(false)
 const replacingQr = ref(false)
@@ -95,7 +99,7 @@ let turnstileWidgetId: string | null = null
 const siteKey = runtimeConfig.public.turnstileSiteKey as string
 
 async function renderTurnstile() {
-  if (!siteKey || !turnstileRef.value) return
+  if (!siteKey || !turnstileRef.value || !isOnline.value) return
   // Load script if not yet present
   if (!(window as any).turnstile) {
     await new Promise<void>((resolve, reject) => {
@@ -113,6 +117,7 @@ async function renderTurnstile() {
   }
   turnstileWidgetId = (window as any).turnstile.render(turnstileRef.value, {
     sitekey: siteKey,
+    language: locale.value,
     callback: (token: string) => {
       turnstileToken.value = token
     },
@@ -122,10 +127,8 @@ async function renderTurnstile() {
   })
 }
 
-onMounted(async () => {
-  await nextTick()
-  renderTurnstile()
-})
+onMounted(() => renderTurnstile().catch(() => {}))
+watch(isOnline, () => renderTurnstile().catch(() => {}))
 
 onUnmounted(() => {
   if (turnstileWidgetId !== null) {
@@ -155,14 +158,14 @@ const canSubmit = computed(
     !!form.name.trim() &&
     !!form.qris.trim() &&
     !!form.location &&
-    (!siteKey || !!turnstileToken.value),
+    (!siteKey || !isOnline.value || !!turnstileToken.value),
 )
 
 async function submit() {
   if (!form.location) return
   saving.value = true
   try {
-    await updateLocation(
+    const saved = await updateLocation(
       props.location.id,
       {
         name: form.name.trim(),
@@ -173,11 +176,12 @@ async function submit() {
       },
       turnstileToken.value || undefined,
     )
-    showToast('Changes saved.', 'success')
+    if (saved._pending) showToast(t('form.queued'), 'info')
+    else showToast(t('form.changesSaved'), 'success')
     emit('updated')
     emit('close')
   } catch (e: any) {
-    showToast(e?.data?.message ?? 'Failed to save. Please try again.', 'error')
+    showToast(t(serverErrorKey(e) ?? 'form.saveFailed'), 'error')
     // Reset widget so the user can retry
     if (turnstileWidgetId !== null) {
       ;(window as any).turnstile?.reset(turnstileWidgetId)

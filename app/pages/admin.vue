@@ -7,23 +7,28 @@
           <NuxtLink
             to="/"
             class="p-1.5 rounded-lg text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-hover) transition-colors"
-            title="Kembali ke peta"
+            :title="$t('common.backToMap')"
           >
             <Icon name="material-symbols:arrow-back" class="w-5 h-5" />
           </NuxtLink>
           <div>
             <h1 class="text-base font-bold text-(--text-primary) leading-tight">
-              Admin — Moderasi Lokasi
+              {{ $t('admin.title') }}
             </h1>
             <p class="text-xs text-(--text-tertiary)">{{ user?.email }}</p>
           </div>
         </div>
         <div class="flex items-center gap-1">
           <AiSettingsPopover :settings="aiSettings" />
-          <IconButton size="sm" :title="isDark ? 'Light mode' : 'Dark mode'" @click="toggleTheme">
+          <LanguageToggle />
+          <IconButton
+            size="sm"
+            :title="isDark ? $t('common.lightMode') : $t('common.darkMode')"
+            @click="toggleTheme"
+          >
             <Icon :name="isDark ? 'material-symbols:light-mode' : 'material-symbols:dark-mode'" />
           </IconButton>
-          <IconButton size="sm" title="Refresh" :disabled="pending" @click="refresh">
+          <IconButton size="sm" :title="$t('admin.refresh')" :disabled="pending" @click="refresh">
             <Icon name="material-symbols:refresh" :class="{ 'animate-spin': pending }" />
           </IconButton>
         </div>
@@ -32,12 +37,7 @@
 
     <!-- Filters -->
     <div class="max-w-350 mx-auto px-4 pt-4 pb-3 flex flex-wrap gap-3 items-center">
-      <Input
-        v-model="search"
-        type="text"
-        placeholder="Cari nama, deskripsi, email, merchant..."
-        class="flex-1 min-w-60"
-      >
+      <Input v-model="search" type="text" :placeholder="$t('admin.search')" class="flex-1 min-w-60">
         <template #icon><Icon name="material-symbols:search" /></template>
       </Input>
       <div class="admin-tabs-scroll w-full min-w-0 overflow-x-auto sm:w-auto">
@@ -49,16 +49,16 @@
     <div class="max-w-350 mx-auto px-4 pb-12">
       <div v-if="error" class="py-16 text-center">
         <p class="text-sm text-(--danger-text)">
-          Gagal memuat data. Pastikan Anda login sebagai admin.
+          {{ $t('admin.loadFailed') }}
         </p>
       </div>
       <div v-else-if="pending" class="py-16 text-center text-sm text-(--text-tertiary)">
-        Memuat...
+        {{ $t('admin.loading') }}
       </div>
       <EmptyState
         v-else-if="filtered.length === 0"
-        title="Tidak ada entri yang cocok."
-        description="Coba ubah kata kunci atau filter status."
+        :title="$t('admin.emptyTitle')"
+        :description="$t('admin.emptyDescription')"
       >
         <template #icon><Icon name="material-symbols:search-off" /></template>
       </EmptyState>
@@ -67,13 +67,13 @@
         <Table density="compact" sticky-header>
           <TableHead>
             <TableRow>
-              <TableHeaderCell>Nama</TableHeaderCell>
-              <TableHeaderCell>Lokasi</TableHeaderCell>
-              <TableHeaderCell>QRIS Info</TableHeaderCell>
-              <TableHeaderCell>Kontributor</TableHeaderCell>
-              <TableHeaderCell>Waktu</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell>Aksi</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.name') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.location') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.qris') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.contributor') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.time') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.status') }}</TableHeaderCell>
+              <TableHeaderCell>{{ $t('admin.columns.actions') }}</TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -135,7 +135,7 @@
                   v-if="loc.latest_editor && loc.latest_editor !== loc.creator"
                   class="text-xs text-(--text-tertiary) truncate mt-0.5"
                 >
-                  Ed: {{ loc.latest_editor }}
+                  {{ $t('admin.editedBy', { email: loc.latest_editor }) }}
                 </div>
               </TableCell>
 
@@ -143,7 +143,7 @@
               <TableCell class="whitespace-nowrap">
                 <div class="text-xs text-(--text-secondary)">{{ formatDate(loc.created_at) }}</div>
                 <div v-if="loc.modified_at" class="text-xs text-(--text-tertiary) mt-0.5">
-                  Mod: {{ formatDate(loc.modified_at) }}
+                  {{ $t('admin.modifiedAt', { date: formatDate(loc.modified_at) }) }}
                 </div>
               </TableCell>
 
@@ -165,12 +165,30 @@
               <!-- Aksi -->
               <TableCell>
                 <div class="flex items-center gap-2">
+                  <template v-if="loc.status === '2'">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      :disabled="modalUpdating || reviewingId === loc.id"
+                      @click="setStatus(loc, '1')"
+                    >
+                      {{ $t('admin.approve') }}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      :disabled="modalUpdating || reviewingId === loc.id"
+                      @click="setStatus(loc, '0')"
+                    >
+                      {{ $t('admin.reject') }}
+                    </Button>
+                  </template>
                   <Button
                     v-if="loc.status === '2' && aiSettings && aiSettings.mode !== 'off'"
                     variant="secondary"
                     size="sm"
                     :disabled="!!reviewingId"
-                    title="Periksa ulang submission ini dengan AI"
+                    :title="$t('admin.checkAiHint')"
                     @click="reviewWithAi(loc)"
                   >
                     <Icon
@@ -178,15 +196,15 @@
                       name="material-symbols:progress-activity"
                       class="animate-spin"
                     />
-                    {{ reviewingId === loc.id ? 'Memeriksa...' : 'Cek AI' }}
+                    {{ reviewingId === loc.id ? $t('admin.checking') : $t('admin.checkAi') }}
                   </Button>
                   <Button
+                    v-if="loc.status !== '2'"
                     variant="secondary"
                     size="sm"
-                    :disabled="reviewingId === loc.id"
                     @click="openModal(loc)"
                   >
-                    Ubah status
+                    {{ $t('admin.changeStatus') }}
                   </Button>
                   <Button
                     v-if="loc.status === '0'"
@@ -194,7 +212,7 @@
                     size="sm"
                     @click="openDeleteConfirm(loc)"
                   >
-                    Hapus
+                    {{ $t('common.delete') }}
                   </Button>
                 </div>
               </TableCell>
@@ -218,7 +236,7 @@
       :open="!!modalLoc"
       side="right"
       :size="400"
-      title="Ubah Status"
+      :title="$t('admin.changeStatus')"
       :description="modalLoc?.name"
       @close="modalLoc = null"
     >
@@ -233,12 +251,12 @@
               : 'border-(--border-default) hover:border-(--border-strong) bg-(--surface-card)'
           "
           :disabled="modalUpdating"
-          @click="applyStatus(opt.value)"
+          @click="setStatus(modalLoc, opt.value)"
         >
           <Icon :name="opt.icon" class="w-4 h-4 shrink-0" :class="opt.iconClass" />
           <div>
-            <div class="text-sm font-semibold" :class="opt.labelClass">{{ opt.label }}</div>
-            <div class="text-xs text-(--text-tertiary)">{{ opt.description }}</div>
+            <div class="text-sm font-semibold" :class="opt.labelClass">{{ $t(opt.label) }}</div>
+            <div class="text-xs text-(--text-tertiary)">{{ $t(opt.description) }}</div>
           </div>
           <Icon
             v-if="modalLoc.status === opt.value"
@@ -254,7 +272,7 @@
         </button>
       </div>
       <template #footer>
-        <Button variant="ghost" @click="modalLoc = null">Batal</Button>
+        <Button variant="ghost" @click="modalLoc = null">{{ $t('common.cancel') }}</Button>
       </template>
     </Drawer>
 
@@ -262,17 +280,17 @@
     <Dialog
       :open="!!deleteLoc"
       size="sm"
-      title="Hapus Permanen"
+      :title="$t('admin.deleteTitle')"
       :description="deleteLoc?.name"
       :show-close="false"
       @close="deleteLoc = null"
     >
       <p class="text-sm text-(--text-secondary) pb-1">
-        Data akan dihapus permanen dari spreadsheet dan tidak dapat dikembalikan.
+        {{ $t('admin.deleteDescription') }}
       </p>
       <template #footer>
         <Button variant="secondary" :disabled="deleteDeleting" @click="deleteLoc = null">
-          Batal
+          {{ $t('common.cancel') }}
         </Button>
         <Button variant="danger" :disabled="deleteDeleting" @click="confirmDelete">
           <Icon
@@ -280,7 +298,7 @@
             name="material-symbols:progress-activity"
             class="animate-spin"
           />
-          <span v-else>Hapus</span>
+          <span v-else>{{ $t('common.delete') }}</span>
         </Button>
       </template>
     </Dialog>
@@ -309,6 +327,7 @@ import {
 
 definePageMeta({ middleware: 'admin' })
 
+const { t, localeProperties } = useI18n()
 const { user } = useAuth()
 const { isDark, toggle: toggleTheme, init: initTheme } = useTheme()
 const { show: showToast } = useToast()
@@ -341,10 +360,10 @@ const search = ref('')
 const statusFilter = ref<string>('all')
 
 const statusOptions = [
-  { value: 'all', label: 'Semua' },
-  { value: '2', label: 'Pending' },
-  { value: '1', label: 'Aktif' },
-  { value: '0', label: 'Ditolak' },
+  { value: 'all', label: 'admin.status.all' },
+  { value: '2', label: 'admin.status.pending' },
+  { value: '1', label: 'admin.status.active' },
+  { value: '0', label: 'admin.status.rejected' },
 ]
 
 const counts = computed(() => {
@@ -358,7 +377,7 @@ const counts = computed(() => {
 })
 
 const tabItems = computed(() =>
-  statusOptions.map((o) => ({ value: o.value, label: o.label, count: counts.value[o.value] })),
+  statusOptions.map((o) => ({ value: o.value, label: t(o.label), count: counts.value[o.value] })),
 )
 
 const filtered = computed(() => {
@@ -395,14 +414,18 @@ watch([search, statusFilter], () => {
 
 // Modal
 const modalLoc = ref<AdminLocation | null>(null)
+useModalFocus(
+  () => !!modalLoc.value,
+  () => t('admin.changeStatus'),
+)
 const modalUpdating = ref(false)
 const modalPending = ref<string | null>(null)
 
 const modalOptions = [
   {
     value: '1',
-    label: 'Setujui',
-    description: 'Tampilkan di peta untuk semua pengguna',
+    label: 'admin.approve',
+    description: 'admin.approveHint',
     icon: 'material-symbols:check-circle-outline',
     iconClass: 'text-(--success)',
     labelClass: 'text-(--success-text)',
@@ -410,8 +433,8 @@ const modalOptions = [
   },
   {
     value: '2',
-    label: 'Pending',
-    description: 'Kembalikan ke antrian moderasi',
+    label: 'admin.status.pending',
+    description: 'admin.pendingHint',
     icon: 'material-symbols:schedule-outline',
     iconClass: 'text-(--warning)',
     labelClass: 'text-(--warning-text)',
@@ -419,8 +442,8 @@ const modalOptions = [
   },
   {
     value: '0',
-    label: 'Tolak',
-    description: 'Sembunyikan dari peta',
+    label: 'admin.reject',
+    description: 'admin.rejectHint',
     icon: 'material-symbols:cancel-outline',
     iconClass: 'text-(--danger)',
     labelClass: 'text-(--danger-text)',
@@ -432,16 +455,23 @@ function openModal(loc: AdminLocation) {
   modalLoc.value = loc
 }
 
-async function applyStatus(status: string) {
-  if (!modalLoc.value || modalLoc.value.status === status) return
+const STATUS_TOASTS: Record<string, string> = {
+  '0': 'admin.rejectedToast',
+  '1': 'admin.approvedToast',
+  '2': 'admin.pendingToast',
+}
+
+async function setStatus({ id, name, status: current }: AdminLocation, status: string) {
+  if (current === status) return
   modalUpdating.value = true
   modalPending.value = status
   try {
-    await $fetch(`/api/admin/locations/${modalLoc.value.id}`, { method: 'PATCH', body: { status } })
-    modalLoc.value.status = status
+    await $fetch(`/api/admin/locations/${id}`, { method: 'PATCH', body: { status } })
+    data.value = data.value?.map((l) => (l.id === id ? { ...l, status } : l))
     modalLoc.value = null
+    showToast(t(STATUS_TOASTS[status]!, { name }), 'success')
   } catch {
-    showToast('Gagal mengubah status. Coba lagi.', 'error')
+    showToast(t('admin.statusFailed'), 'error')
   } finally {
     modalUpdating.value = false
     modalPending.value = null
@@ -459,14 +489,14 @@ async function reviewWithAi(loc: AdminLocation) {
     })
     data.value = data.value?.map((l) => (l.id === loc.id ? { ...l, ...result } : l))
     if (result.status === '1') {
-      showToast(`"${loc.name}" disetujui oleh AI.`, 'success')
+      showToast(t('admin.aiApproved', { name: loc.name }), 'success')
     } else if (result.ai_decision === 'approve') {
-      showToast('AI setuju, tetapi mode shadow aktif — setujui secara manual.', 'info')
+      showToast(t('admin.aiShadow'), 'info')
     } else {
-      showToast('AI belum bisa menyetujui — periksa secara manual.', 'info')
+      showToast(t('admin.aiUnsure'), 'info')
     }
   } catch (e: any) {
-    showToast(e?.data?.message ?? 'Gagal menjalankan review AI. Coba lagi.', 'error')
+    showToast(t(serverErrorKey(e) ?? 'admin.aiFailed'), 'error')
   } finally {
     reviewingId.value = null
   }
@@ -474,6 +504,10 @@ async function reviewWithAi(loc: AdminLocation) {
 
 // Delete confirm
 const deleteLoc = ref<AdminLocation | null>(null)
+useModalFocus(
+  () => !!deleteLoc.value,
+  () => t('admin.deleteTitle'),
+)
 const deleteDeleting = ref(false)
 
 function openDeleteConfirm(loc: AdminLocation) {
@@ -490,16 +524,15 @@ async function confirmDelete() {
     }
     deleteLoc.value = null
   } catch {
-    showToast('Gagal menghapus data. Coba lagi.', 'error')
+    showToast(t('admin.deleteFailed'), 'error')
   } finally {
     deleteDeleting.value = false
   }
 }
 
 function statusLabel(status: string) {
-  return (
-    ({ '1': 'Aktif', '2': 'Pending', '0': 'Ditolak' } as Record<string, string>)[status] ?? status
-  )
+  const option = statusOptions.find((o) => o.value === status)
+  return option ? t(option.label) : status
 }
 
 function statusColor(status: string): 'success' | 'warning' | 'danger' {
@@ -510,7 +543,7 @@ function statusColor(status: string): 'success' | 'warning' | 'danger' {
 
 function formatDate(iso: string) {
   if (!iso) return '—'
-  return new Date(iso).toLocaleString('id-ID', {
+  return new Date(iso).toLocaleString(localeProperties.value.language, {
     timeZone: 'Asia/Jakarta',
     day: '2-digit',
     month: 'short',
@@ -520,7 +553,7 @@ function formatDate(iso: string) {
   })
 }
 
-useSeoMeta({ title: 'Admin — InfaQRIS' })
+useSeoMeta({ title: () => t('admin.seoTitle') })
 
 onMounted(() => initTheme())
 </script>

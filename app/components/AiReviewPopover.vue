@@ -4,7 +4,7 @@
       <button
         type="button"
         class="mt-1 inline-flex items-center gap-1 text-xs text-(--text-tertiary) hover:text-(--text-primary) hover:underline cursor-pointer"
-        title="Lihat alasan AI"
+        :title="$t('ai.reasonsHint')"
       >
         <Icon :name="summary.icon" class="w-3.5 h-3.5 shrink-0" :class="summary.iconClass" />
         AI: {{ summary.label }}
@@ -12,14 +12,16 @@
     </template>
 
     <div class="space-y-3 text-left whitespace-normal">
-      <div class="text-sm font-semibold text-(--text-primary)">Hasil review AI</div>
+      <div class="text-sm font-semibold text-(--text-primary)">{{ $t('ai.result') }}</div>
       <ul class="space-y-2">
         <li v-for="(line, i) in lines" :key="i" class="flex items-start gap-2 text-xs">
           <Icon :name="line.icon" class="w-4 h-4 shrink-0" :class="line.iconClass" />
           <span class="text-(--text-secondary)">{{ line.text }}</span>
         </li>
       </ul>
-      <div v-if="model" class="text-xs text-(--text-tertiary)">Model: {{ model }}</div>
+      <div v-if="model" class="text-xs text-(--text-tertiary)">
+        {{ $t('ai.model') }}: {{ model }}
+      </div>
     </div>
   </Popover>
 </template>
@@ -29,12 +31,16 @@ import { Popover } from '~/components/ui/popover'
 
 const props = defineProps<{ decision: string; reasons: string; model: string }>()
 
+const { t } = useI18n()
+
 const PASS = { icon: 'material-symbols:check-circle-outline', iconClass: 'text-(--success)' }
 const FAIL = { icon: 'material-symbols:cancel-outline', iconClass: 'text-(--danger)' }
 const UNSURE = { icon: 'material-symbols:help-outline', iconClass: 'text-(--warning)' }
 
 const summary = computed(() =>
-  props.decision === 'approve' ? { ...PASS, label: 'setuju' } : { ...UNSURE, label: 'cek manual' },
+  props.decision === 'approve'
+    ? { ...PASS, label: t('ai.agrees') }
+    : { ...UNSURE, label: t('ai.checkManually') },
 )
 
 // AI checks start with ✓, ✗ or ? (see server/utils/aiClient.ts). Lines without a mark

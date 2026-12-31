@@ -38,7 +38,7 @@
       <NuxtLink v-if="isAdmin" to="/admin" class="block mt-3">
         <Button variant="secondary" size="sm" full-width>
           <template #icon><Icon name="material-symbols:admin-panel-settings" /></template>
-          Admin panel
+          {{ $t('menu.admin') }}
         </Button>
       </NuxtLink>
 
@@ -50,7 +50,16 @@
           @click="$emit('install')"
         >
           <Icon name="material-symbols:install-mobile" class="text-base" />
-          Install InfaQRIS
+          {{ $t('common.install') }}
+        </button>
+        <button
+          type="button"
+          class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm text-(--text-secondary) hover:bg-(--surface-sunken) transition-colors"
+          :title="$t('language.switch')"
+          @click="toggleLanguage"
+        >
+          <Icon name="material-symbols:translate" class="text-base" />
+          {{ $t('language.other') }}
         </button>
         <button
           type="button"
@@ -61,7 +70,7 @@
             :name="isDark ? 'material-symbols:light-mode' : 'material-symbols:dark-mode'"
             class="text-base"
           />
-          {{ isDark ? 'Light mode' : 'Dark mode' }}
+          {{ isDark ? $t('common.lightMode') : $t('common.darkMode') }}
         </button>
         <button
           type="button"
@@ -69,7 +78,7 @@
           @click="$emit('logout')"
         >
           <Icon name="material-symbols:logout" class="text-base" />
-          Sign out
+          {{ $t('common.signOut') }}
         </button>
       </div>
     </div>
@@ -91,6 +100,9 @@ defineProps<{
 }>()
 defineEmits<{ 'toggle-theme': []; install: []; logout: [] }>()
 
+const { t } = useI18n()
+const { toggle: toggleLanguage } = useLanguage()
+
 const open = ref(false)
 const pending = ref(false)
 const contributions = ref<QrisLocation[]>([])
@@ -103,9 +115,9 @@ const counts = computed(() => ({
 }))
 
 const stats = computed(() => [
-  { label: 'Accepted', value: counts.value.accepted },
-  { label: 'Pending', value: counts.value.pending },
-  { label: 'Declined', value: counts.value.declined },
+  { label: t('menu.accepted'), value: counts.value.accepted },
+  { label: t('menu.pending'), value: counts.value.pending },
+  { label: t('menu.declined'), value: counts.value.declined },
 ])
 
 watch(open, async (v) => {

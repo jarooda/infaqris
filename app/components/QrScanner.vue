@@ -10,14 +10,16 @@
         <div class="w-full border-t border-(--border-default)" />
       </div>
       <div class="relative flex justify-center text-xs">
-        <span class="px-2 bg-(--surface-overlay) text-(--text-tertiary)">or upload an image</span>
+        <span class="px-2 bg-(--surface-overlay) text-(--text-tertiary)">{{
+          $t('scanner.orUpload')
+        }}</span>
       </div>
     </div>
 
     <!-- Image upload -->
     <label
       :class="[
-        'qr-dropzone flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-colors',
+        'qr-dropzone relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-xl cursor-pointer transition-colors',
         decodeError ? 'qr-dropzone--error' : decodeSuccess ? 'qr-dropzone--success' : '',
       ]"
     >
@@ -30,10 +32,10 @@
         class="text-sm"
         :class="decodeSuccess ? 'text-(--success-text) font-medium' : 'text-(--text-secondary)'"
       >
-        {{ decodeSuccess ? 'QR decoded — tap Next to continue' : 'Upload QR code image' }}
+        {{ decodeSuccess ? $t('scanner.decoded') : $t('scanner.upload') }}
       </span>
       <span v-if="decodeError" class="text-xs text-(--danger-text) mt-1">{{ decodeError }}</span>
-      <input type="file" accept="image/*" class="hidden" @change="onFileUpload" />
+      <input type="file" accept="image/*" class="sr-only" @change="onFileUpload" />
     </label>
 
     <!-- Hidden element required by html5-qrcode for file scanning -->
@@ -43,6 +45,8 @@
 
 <script setup lang="ts">
 const emit = defineEmits<{ scanned: [value: string] }>()
+
+const { t } = useI18n()
 
 const scanError = ref('')
 const decodeError = ref('')
@@ -60,7 +64,7 @@ onMounted(async () => {
       () => {},
     )
   } catch {
-    scanError.value = 'Camera unavailable — upload an image instead.'
+    scanError.value = t('scanner.noCamera')
   }
 })
 
@@ -81,7 +85,7 @@ async function onFileUpload(event: Event) {
     decodeSuccess.value = true
     emit('scanned', result)
   } catch {
-    decodeError.value = 'No QR code found. Try a clearer or closer photo.'
+    decodeError.value = t('scanner.noQr')
   }
 }
 
@@ -97,6 +101,9 @@ defineExpose({ reset })
 .qr-dropzone {
   border-color: var(--border-default);
   background: var(--surface-card);
+}
+.qr-dropzone:focus-within {
+  box-shadow: var(--ring-focus);
 }
 .qr-dropzone:hover {
   border-color: var(--accent);

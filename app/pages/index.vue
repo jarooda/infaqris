@@ -11,7 +11,9 @@
         <MapSidebar
           v-model:selected-id="selectedId"
           :user-center="userCenter"
+          :locating="locating"
           @login="showLogin = true"
+          @nearest="sortNearest"
         />
       </ResizablePanel>
       <ResizablePanel :min-size="30">
@@ -23,6 +25,7 @@
             :initial-center="userCenter"
             @marker-click="selectLocation"
             @center-change="mapCenter = $event"
+            @locate="locate()"
           />
         </ClientOnly>
       </ResizablePanel>
@@ -34,8 +37,10 @@
         v-show="activeTab === 'list'"
         v-model:selected-id="selectedId"
         :user-center="userCenter"
+        :locating="locating"
         class="flex-1 min-h-0"
         @login="showLogin = true"
+        @nearest="sortNearest"
       />
       <div v-show="activeTab === 'map'" class="flex-1 relative">
         <ClientOnly>
@@ -46,6 +51,7 @@
             :initial-center="userCenter"
             @marker-click="selectLocation"
             @center-change="mapCenter = $event"
+            @locate="locate()"
           />
         </ClientOnly>
       </div>
@@ -54,7 +60,7 @@
     <!-- FAB -->
     <button
       class="fab fixed bottom-6 right-6 w-14 h-14 rounded-full flex items-center justify-center z-1001"
-      title="Add QRIS"
+      :title="$t('home.add')"
       @click="user ? (showAdd = true) : (showLogin = true)"
     >
       <Icon name="material-symbols:add" class="text-3xl" />
@@ -70,6 +76,20 @@
         @deleted="selectedId = null"
       />
     </ClientOnly>
+
+    <!-- Dead shared link -->
+    <Dialog
+      :open="linkNotFound && !selected"
+      size="sm"
+      :title="$t('home.notFoundTitle')"
+      :description="$t('home.notFoundDescription')"
+      :show-close="false"
+      @close="dismissNotFound"
+    >
+      <template #footer>
+        <Button variant="primary" @click="dismissNotFound">{{ $t('home.notFoundAction') }}</Button>
+      </template>
+    </Dialog>
 
     <!-- Edit modal -->
     <EditLocationModal
@@ -94,32 +114,37 @@
 
 <script setup lang="ts">
 import type { QrisLocation } from '~/types'
+import { Button } from '~/components/ui/button'
+import { Dialog } from '~/components/ui/dialog'
 import { SegmentedControl } from '~/components/ui/segmented-control'
 import { Resizable, ResizablePanel } from '~/components/ui/resizable'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const runtimeConfig = useRuntimeConfig()
 
-const { locations, refresh: refreshLocations } = useLocations()
+const { locations, loaded, refresh: refreshLocations } = useLocations()
 const { user, fetchUser, login } = useAuth()
 const { init: initTheme } = useTheme()
 const { setSort, hasSaved: hasSavedSort } = useSortPreference()
+const { show: showToast } = useToast()
 
 const selectedId = ref<string | null>(null)
 const showAdd = ref(false)
 const editTarget = ref<QrisLocation | null>(null)
 const userCenter = ref<{ lat: number; lng: number } | null>(null)
+const locating = ref(false)
 const mapCenter = ref<{ lat: number; lng: number } | null>(null)
 const activeTab = ref<'list' | 'map'>('list')
 const showLogin = ref(false)
 const mapViewRef = ref<{ invalidateSize: () => void } | null>(null)
 const isDesktop = ref(false)
 
-const tabOptions = [
-  { value: 'list', label: 'List' },
-  { value: 'map', label: 'Map' },
-]
+const tabOptions = computed(() => [
+  { value: 'list', label: t('home.list') },
+  { value: 'map', label: t('home.map') },
+])
 
 const { origin } = useRequestURL()
 
@@ -137,42 +162,32 @@ const { data: sharedLocation } = await useAsyncData(
   { watch: [() => route.query.id] },
 )
 
-const defaultTitle = 'InfaQRIS — Scan. Give. Berkah.'
-const defaultDescription =
-  'Peta crowdsource lokasi QRIS masjid dan mushola di Indonesia. Temukan, tambah, dan verifikasi titik QRIS terdekat.'
-const defaultOgDescription = 'Peta crowdsource lokasi QRIS masjid dan mushola di Indonesia.'
-
 // True once the ?id= fetch has settled and found nothing — distinct from the
 // plain index (no id at all), so a dead share link doesn't read as the homepage.
 const idNotFound = computed(() => !!route.query.id && !sharedLocation.value)
-const notFoundTitle = 'Lokasi Tidak Ditemukan — InfaQRIS'
-const notFoundDescription =
-  'Lokasi QRIS yang dibagikan tidak ditemukan atau mungkin sudah dihapus. Jelajahi peta lokasi QRIS masjid dan mushola lainnya di InfaQRIS.'
 
 useSeoMeta({
   title: () => {
-    if (sharedLocation.value)
-      return `${sharedLocation.value.name} — Bagikan Lokasi Zakat/Infaq | InfaQRIS`
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (sharedLocation.value) return t('seo.sharedTitle', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   description: () => {
-    if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq. Lihat lokasi & detail QRIS-nya di InfaQRIS.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultDescription
+    if (sharedLocation.value) return t('seo.sharedDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.description')
   },
   ogUrl: () => (sharedLocation.value ? `${origin}/?id=${sharedLocation.value.id}` : origin),
   ogTitle: () => {
     if (sharedLocation.value) return sharedLocation.value.name
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   ogDescription: () => {
     if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultOgDescription
+      return t('seo.sharedOgDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.ogDescription')
   },
   ogImage: () =>
     sharedLocation.value
@@ -184,14 +199,14 @@ useSeoMeta({
   twitterCard: () => (sharedLocation.value ? 'summary_large_image' : 'summary'),
   twitterTitle: () => {
     if (sharedLocation.value) return sharedLocation.value.name
-    if (idNotFound.value) return notFoundTitle
-    return defaultTitle
+    if (idNotFound.value) return t('seo.notFoundTitle')
+    return t('seo.title')
   },
   twitterDescription: () => {
     if (sharedLocation.value)
-      return `Scan QRIS di ${sharedLocation.value.name} untuk zakat & infaq.`
-    if (idNotFound.value) return notFoundDescription
-    return defaultOgDescription
+      return t('seo.sharedOgDescription', { name: sharedLocation.value.name })
+    if (idNotFound.value) return t('seo.notFoundDescription')
+    return t('seo.ogDescription')
   },
   twitterImage: () =>
     sharedLocation.value
@@ -223,6 +238,24 @@ const selected = computed(() =>
     ? ((locations.value ?? []).find((l) => l.id === selectedId.value) ?? null)
     : null,
 )
+
+// Checked once per opened link, so deleting the open location doesn't trigger it.
+const linkNotFound = ref(false)
+watch(
+  () => loaded.value && !!selectedId.value,
+  (ready) => {
+    if (ready && idNotFound.value && !selected.value) linkNotFound.value = true
+  },
+)
+useModalFocus(
+  () => linkNotFound.value && !selected.value,
+  () => t('home.notFoundTitle'),
+)
+
+function dismissNotFound() {
+  linkNotFound.value = false
+  selectedId.value = null
+}
 
 function selectLocation(loc: QrisLocation) {
   selectedId.value = loc.id
@@ -263,8 +296,27 @@ async function initGsi() {
       }
     },
   })
+}
 
-  if (!user.value) gsi.prompt()
+async function locate(quiet = false): Promise<boolean> {
+  if (locating.value) return false
+  locating.value = true
+  try {
+    const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 15_000 }),
+    )
+    userCenter.value = { lat: coords.latitude, lng: coords.longitude }
+    return true
+  } catch (e: any) {
+    if (!quiet) showToast(t(e?.code === 1 ? 'list.locationDenied' : 'list.locationFailed'), 'error')
+    return false
+  } finally {
+    locating.value = false
+  }
+}
+
+async function sortNearest() {
+  if (userCenter.value || (await locate())) setSort('distance')
 }
 
 // Desktop = md breakpoint (768px). Toggled after mount to avoid hydration mismatch.
@@ -285,15 +337,10 @@ onMounted(async () => {
   const id = route.query.id as string | undefined
   if (id) selectedId.value = id
 
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        userCenter.value = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        // First time granting location access (no sort saved yet): default to nearest-first.
-        if (!hasSavedSort()) setSort('distance')
-      },
-      () => {},
-    )
+  // Allowed on an earlier visit, so this shows no prompt.
+  const permission = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null)
+  if (permission?.state === 'granted' && (await locate(true)) && !hasSavedSort()) {
+    setSort('distance')
   }
 })
 

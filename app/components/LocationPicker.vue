@@ -12,7 +12,7 @@
           v-for="layer in MAP_STYLE_OPTIONS"
           :key="layer.key"
           type="button"
-          :title="layer.label"
+          :title="$t(`map.styles.${layer.key}`)"
           class="map-ctrl-btn flex items-center justify-center p-1.5 transition-colors"
           :class="{ 'map-ctrl-btn--active': style === layer.key }"
           @click="changeStyle(layer.key)"
@@ -30,7 +30,7 @@
           <button
             type="button"
             class="map-ctrl-btn shrink-0 p-1.5 rounded-full flex items-center justify-center"
-            :title="searchOpen ? 'Search' : 'Search location'"
+            :title="searchOpen ? $t('map.search') : $t('map.searchLocation')"
             @click="searchOpen ? doSearch() : openSearch()"
           >
             <Icon
@@ -44,7 +44,7 @@
             ref="searchInputEl"
             v-model="searchQuery"
             type="text"
-            placeholder="Search place..."
+            :placeholder="$t('map.searchPlaceholder')"
             class="flex-1 min-w-0 text-xs bg-transparent text-(--text-primary) placeholder:text-(--text-tertiary) outline-none py-1.5 pr-2"
             @keydown.enter="doSearch"
             @keydown.escape="closeSearch"
@@ -74,7 +74,7 @@
           class="bg-(--surface-overlay) shadow-md rounded-xl px-3 py-2 text-xs text-(--text-secondary)"
           style="width: 200px"
         >
-          No results found
+          {{ $t('map.noResults') }}
         </div>
       </div>
     </div>
@@ -83,15 +83,17 @@
       <span v-if="modelValue" class="text-(--text-secondary)">
         {{ modelValue.lat.toFixed(6) }}, {{ modelValue.lng.toFixed(6) }}
       </span>
-      <span v-else class="text-(--text-tertiary)">Click on the map to set location</span>
+      <span v-else class="text-(--text-tertiary)">{{ $t('map.pickHint') }}</span>
 
       <!-- Duplicate proximity warning -->
       <Alert v-if="nearby" tone="warning" class="w-full">
         <template #icon><Icon name="material-symbols:warning-outline" /></template>
-        Sudah ada QRIS terdekat: <strong>{{ nearby.location.name }}</strong> (~{{
-          nearby.distance
-        }}m). Pastikan ini bukan duplikat. /
-        <em>A QRIS already exists nearby — make sure this isn't a duplicate.</em>
+        <i18n-t keypath="map.nearby" tag="span" scope="global">
+          <template #name
+            ><strong>{{ nearby.location.name }}</strong></template
+          >
+          <template #distance>{{ nearby.distance }}</template>
+        </i18n-t>
       </Alert>
       <button
         v-if="geolocationAvailable"
@@ -105,7 +107,7 @@
           class="text-base"
           :class="{ 'animate-spin': locating }"
         />
-        {{ locating ? 'Locating…' : 'Use my location' }}
+        {{ locating ? $t('map.locating') : $t('map.useMyLocation') }}
       </button>
     </div>
   </div>
@@ -339,6 +341,7 @@ function setTileLayer() {
   tileLayer = L.tileLayer(cfg.url, {
     attribution: cfg.attribution,
     maxZoom: cfg.maxZoom,
+    className: cfg.className,
     ...(cfg.subdomains ? { subdomains: cfg.subdomains } : {}),
   }).addTo(map)
 }

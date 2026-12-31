@@ -1,7 +1,7 @@
 <template>
   <Popover v-if="settings" align="end">
     <template #trigger>
-      <Button variant="secondary" size="sm" title="Pengaturan review AI">
+      <Button variant="secondary" size="sm" :title="$t('ai.settingsHint')">
         <span class="inline-block w-2 h-2 mr-1 rounded-full" :class="status.dotClass" />
         AI: {{ status.label }}
       </Button>
@@ -9,8 +9,10 @@
 
     <div class="space-y-3 text-xs">
       <div>
-        <div class="text-sm font-semibold text-(--text-primary)">Review AI: {{ status.label }}</div>
-        <p class="mt-1 text-(--text-secondary)">{{ status.description }}</p>
+        <div class="text-sm font-semibold text-(--text-primary)">
+          {{ $t('ai.review', { status: status.label }) }}
+        </div>
+        <p class="mt-1 text-(--text-secondary)">{{ $t(`ai.modes.${settings.mode}`) }}</p>
       </div>
       <p v-if="settings.error" class="text-(--danger-text)">{{ settings.error }}</p>
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
@@ -20,7 +22,9 @@
         </template>
       </dl>
       <p class="text-(--text-tertiary)">
-        Diatur lewat environment variable (mis. <code>AI_REVIEW_MODE</code>), lalu deploy ulang.
+        <i18n-t keypath="ai.configHint" tag="span" scope="global"
+          ><template #variable><code>AI_REVIEW_MODE</code></template></i18n-t
+        >
       </p>
     </div>
   </Popover>
@@ -33,20 +37,19 @@ import { Button } from '~/components/ui/button'
 
 const props = defineProps<{ settings?: AiSettings | null }>()
 
+const { t } = useI18n()
+
 const MODES = {
   off: {
     label: 'Off',
-    description: 'AI tidak dipakai. Semua submission menunggu persetujuan admin.',
     dotClass: 'bg-(--text-disabled)',
   },
   shadow: {
     label: 'Shadow',
-    description: 'AI hanya mencatat pendapatnya. Semua submission tetap menunggu admin.',
     dotClass: 'bg-(--warning)',
   },
   on: {
     label: 'On',
-    description: 'Submission yang lolos semua pemeriksaan langsung tampil di peta.',
     dotClass: 'bg-(--success)',
   },
 }
@@ -63,10 +66,10 @@ const rows = computed(() => {
   const s = props.settings
   if (!s) return []
   return [
-    ['Provider', s.provider || '—'],
-    ['Model', s.model || '—'],
-    ['Batas otomatis', `${s.dailyLimit} per kontributor / 24 jam`],
-    ['Email persetujuan AI', s.notifyApprovals ? 'Aktif' : 'Nonaktif'],
+    [t('ai.provider'), s.provider || '—'],
+    [t('ai.model'), s.model || '—'],
+    [t('ai.dailyLimit'), t('ai.dailyLimitValue', { count: s.dailyLimit })],
+    [t('ai.approvalEmail'), s.notifyApprovals ? t('ai.enabled') : t('ai.disabled')],
   ]
 })
 </script>

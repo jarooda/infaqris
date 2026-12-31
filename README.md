@@ -9,21 +9,22 @@ A crowdsourced map of QRIS payment locations at mosques and prayer rooms across 
 
 ## Tech Stack
 
-| Layer          | Choice                            |
-| -------------- | --------------------------------- |
-| Framework      | Nuxt.js 4                         |
-| Styling        | Tailwind CSS v4                   |
-| Icons          | `@nuxt/icon` + Material Symbols   |
-| Map            | Leaflet + OpenStreetMap           |
-| QR Render      | `qrcode`                          |
-| QR Scan        | `html5-qrcode`                    |
-| Database       | Google Sheets API v4              |
-| Auth           | Google Sign-In (GSI)              |
-| Bot protection | Cloudflare Turnstile              |
-| Offline        | Workbox (PWA) + IndexedDB (`idb`) |
-| Email          | Nodemailer (SMTP)                 |
-| AI review      | Vikey (OpenAI-compatible API)     |
-| Deployment     | Vercel                            |
+| Layer          | Choice                                       |
+| -------------- | -------------------------------------------- |
+| Framework      | Nuxt.js 4                                    |
+| Styling        | Tailwind CSS v4                              |
+| Icons          | `@nuxt/icon` + Material Symbols              |
+| Map            | Leaflet + OpenStreetMap                      |
+| QR Render      | `qrcode`                                     |
+| QR Scan        | `html5-qrcode`                               |
+| Database       | Google Sheets API v4                         |
+| Auth           | Google Sign-In (GSI)                         |
+| Bot protection | Cloudflare Turnstile                         |
+| Languages      | `@nuxtjs/i18n` (Indonesian default, English) |
+| Offline        | Workbox (PWA) + IndexedDB (`idb`)            |
+| Email          | Nodemailer (SMTP)                            |
+| AI review      | Vikey (OpenAI-compatible API)                |
+| Deployment     | Vercel                                       |
 
 ---
 

@@ -3,7 +3,7 @@
     <!-- Offline banner -->
     <Banner v-if="!isOnline" tone="warning">
       <template #icon><Icon name="material-symbols:wifi-off" /></template>
-      You're offline — changes will sync when reconnected
+      {{ $t('list.offline') }}
     </Banner>
 
     <div class="p-4 border-b border-(--border-subtle)">
@@ -25,7 +25,7 @@
           <Badge
             v-if="pendingCount > 0 || syncing"
             color="warning"
-            :title="syncing ? 'Syncing...' : `${pendingCount} change(s) pending sync`"
+            :title="syncing ? $t('list.syncing') : $t('list.pendingSync', { count: pendingCount })"
           >
             <template #icon>
               <Icon
@@ -49,12 +49,18 @@
           </template>
           <!-- Not signed in: no popover to house them, so keep them in the header -->
           <template v-else>
-            <IconButton v-if="canInstall" size="sm" title="Install InfaQRIS" @click="installPwa">
+            <LanguageToggle />
+            <IconButton
+              v-if="canInstall"
+              size="sm"
+              :title="$t('common.install')"
+              @click="installPwa"
+            >
               <Icon name="material-symbols:install-mobile" />
             </IconButton>
             <IconButton
               size="sm"
-              :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+              :title="isDark ? $t('common.lightMode') : $t('common.darkMode')"
               @click="toggleTheme"
             >
               <Icon :name="isDark ? 'material-symbols:light-mode' : 'material-symbols:dark-mode'" />
@@ -62,7 +68,7 @@
             <IconButton
               size="sm"
               :disabled="!isOnline"
-              :title="isOnline ? 'Sign in with Google' : 'Sign in unavailable offline'"
+              :title="isOnline ? $t('list.signIn') : $t('list.signInOffline')"
               @click="isOnline && emit('login')"
             >
               <Icon name="material-symbols:login" />
@@ -72,42 +78,53 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <Input
-          v-model="search"
-          type="text"
-          placeholder="Search by name or description..."
-          class="flex-1"
-        >
+        <Input v-model="search" type="text" :placeholder="$t('list.search')" class="flex-1 min-w-0">
           <template #icon><Icon name="material-symbols:search" /></template>
         </Input>
         <DropdownMenu align="end">
           <template #trigger>
             <IconButton
               :variant="effectiveSort !== 'default' ? 'secondary' : 'ghost'"
-              :title="`Sort: ${sortLabel}`"
+              :title="$t('list.sortBy', { sort: $t(`sort.${effectiveSort}`) })"
             >
               <Icon name="material-symbols:sort" />
             </IconButton>
           </template>
-          <template v-for="opt in sortOptions" :key="opt.value">
-            <DropdownMenuItem
-              v-if="opt.value !== 'distance' || userCenter"
-              @select="sortOptionClicked(opt)"
-            >
-              <template #icon><Icon :name="opt.icon" /></template>
-              {{ opt.label }}
-              <Icon
-                v-if="effectiveSort === opt.value"
-                name="material-symbols:check"
-                class="ml-auto"
-              />
-            </DropdownMenuItem>
-          </template>
+          <DropdownMenuItem
+            v-for="opt in sortOptions"
+            :key="opt.value"
+            @select="sortOptionClicked(opt)"
+          >
+            <template #icon><Icon :name="opt.icon" /></template>
+            {{ $t(`sort.${opt.value}`) }}
+            <Icon
+              v-if="effectiveSort === opt.value"
+              name="material-symbols:check"
+              class="ml-auto"
+            />
+          </DropdownMenuItem>
         </DropdownMenu>
       </div>
+      <Button
+        :variant="effectiveSort === 'distance' ? 'primary' : 'secondary'"
+        size="sm"
+        full-width
+        class="mt-2"
+        :disabled="locating"
+        :aria-pressed="effectiveSort === 'distance'"
+        @click="effectiveSort === 'distance' ? setSort('default') : emit('nearest')"
+      >
+        <template #icon>
+          <Icon
+            :name="locating ? 'material-symbols:progress-activity' : 'material-symbols:near-me'"
+            :class="{ 'animate-spin': locating }"
+          />
+        </template>
+        {{ locating ? $t('map.locating') : $t('sort.distance') }}
+      </Button>
     </div>
 
-    <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-16 md:pb-3 space-y-2">
       <template v-if="pending">
         <Skeleton v-for="n in 5" :key="n" variant="rect" :height="80" :radius="16" />
       </template>
@@ -123,15 +140,28 @@
         />
       </template>
 
-      <EmptyState v-else title="No locations found" description="Try adjusting your search.">
+      <EmptyState
+        v-else-if="loadError && !locations.length"
+        :title="$t('list.loadFailedTitle')"
+        :description="$t('list.loadFailedDescription')"
+      >
+        <template #icon><Icon name="material-symbols:cloud-off" /></template>
+        <template #actions>
+          <Button variant="secondary" size="sm" :disabled="retrying" @click="retry">
+            {{ $t('list.retry') }}
+          </Button>
+        </template>
+      </EmptyState>
+
+      <EmptyState v-else :title="$t('list.emptyTitle')" :description="$t('list.emptyDescription')">
         <template #icon><Icon name="material-symbols:map" /></template>
       </EmptyState>
     </div>
 
     <div
-      class="px-4 py-2 border-t border-(--border-subtle) text-xs text-(--text-tertiary) flex items-center justify-between gap-2"
+      class="pl-4 pr-24 md:pr-4 py-2 border-t border-(--border-subtle) text-xs text-(--text-tertiary) flex flex-wrap items-center justify-between gap-x-2"
     >
-      <span>{{ filtered.length }} of {{ locations?.length ?? 0 }} locations</span>
+      <span>{{ $t('list.count', { shown: filtered.length, total: locations?.length ?? 0 }) }}</span>
       <div class="flex items-center gap-2 shrink-0">
         <NuxtLink to="/faq" class="hover:text-(--accent) transition-colors">FAQ</NuxtLink>
         <span>·</span>
@@ -150,14 +180,16 @@
 
     <Dialog
       :open="confirmLogoutOpen"
-      title="Sign out?"
-      description="You'll need to sign in again to add or edit locations."
+      :title="$t('list.signOutTitle')"
+      :description="$t('list.signOutDescription')"
       size="sm"
       @close="confirmLogoutOpen = false"
     >
       <template #footer>
-        <Button variant="ghost" size="sm" @click="confirmLogoutOpen = false">Cancel</Button>
-        <Button variant="danger" size="sm" @click="handleLogout">Sign out</Button>
+        <Button variant="ghost" size="sm" @click="confirmLogoutOpen = false">{{
+          $t('common.cancel')
+        }}</Button>
+        <Button variant="danger" size="sm" @click="handleLogout">{{ $t('common.signOut') }}</Button>
       </template>
     </Dialog>
   </div>
@@ -176,11 +208,14 @@ import { DropdownMenu, DropdownMenuItem } from '~/components/ui/dropdown-menu'
 import { Dialog } from '~/components/ui/dialog'
 import { Button } from '~/components/ui/button'
 
-const props = defineProps<{ userCenter: { lat: number; lng: number } | null }>()
+const props = defineProps<{
+  userCenter: { lat: number; lng: number } | null
+  locating: boolean
+}>()
 const selectedId = defineModel<string | null>('selectedId')
-const emit = defineEmits<{ login: [] }>()
+const emit = defineEmits<{ login: []; nearest: [] }>()
 
-const { locations, pending } = useLocations()
+const { locations, pending, loadError, refresh } = useLocations()
 const { user, isAdmin, logout } = useAuth()
 const { isDark, toggle: toggleTheme } = useTheme()
 const { canInstall, install: installPwa } = useInstallPwa()
@@ -191,14 +226,15 @@ const { sortBy, setSort, init: initSort } = useSortPreference()
 const search = ref('')
 const year = new Date().getFullYear()
 
-const sortOptions: { value: SortBy; label: string; icon: string }[] = [
-  { value: 'default', label: 'Default', icon: 'material-symbols:format-list-numbered' },
-  { value: 'alpha', label: 'Alphabetical', icon: 'material-symbols:sort-by-alpha' },
-  { value: 'distance', label: 'Nearest first', icon: 'material-symbols:near-me' },
+const sortOptions: { value: SortBy; icon: string }[] = [
+  { value: 'default', icon: 'material-symbols:format-list-numbered' },
+  { value: 'alpha', icon: 'material-symbols:sort-by-alpha' },
+  { value: 'distance', icon: 'material-symbols:near-me' },
 ]
 
 function sortOptionClicked(opt: (typeof sortOptions)[number]) {
-  setSort(opt.value)
+  if (opt.value === 'distance') emit('nearest')
+  else setSort(opt.value)
 }
 
 // 'distance' needs the user's location — if it's unavailable, fall back to
@@ -206,10 +242,6 @@ function sortOptionClicked(opt: (typeof sortOptions)[number]) {
 // re-activates automatically once geolocation arrives.
 const effectiveSort = computed<SortBy>(() =>
   sortBy.value === 'distance' && !props.userCenter ? 'default' : sortBy.value,
-)
-
-const sortLabel = computed(
-  () => sortOptions.find((o) => o.value === effectiveSort.value)?.label ?? 'Default',
 )
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -243,11 +275,23 @@ const filtered = computed(() => {
   return list
 })
 
+const retrying = ref(false)
+async function retry() {
+  retrying.value = true
+  await refresh()
+  retrying.value = false
+}
+
 function select(loc: QrisLocation) {
   selectedId.value = loc.id
 }
 
 const confirmLogoutOpen = ref(false)
+const { t } = useI18n()
+useModalFocus(
+  () => confirmLogoutOpen.value,
+  () => t('list.signOutTitle'),
+)
 
 async function handleLogout() {
   confirmLogoutOpen.value = false

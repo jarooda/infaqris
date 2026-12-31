@@ -6,11 +6,14 @@ import {
   dbPutAllLocations,
   dbDeleteLocation,
   dbEnqueueOp,
+  dbDequeueOp,
 } from '~/utils/db'
 
 // Module-level shared state — all composable calls share the same refs
 const locations = ref<LocalLocation[]>([])
 const pending = ref(true)
+const loadError = ref(false)
+const loaded = ref(false) // the server has answered at least once
 let _loaded = false
 
 async function loadFromCache() {
@@ -42,8 +45,11 @@ async function fetchFromServer() {
       ...locations.value.filter((l) => pendingIds.has(l.id)),
     ]
     locations.value = merged
+    loadError.value = false
+    loaded.value = true
   } catch {
     // Offline — keep cached data as-is
+    loadError.value = true
   }
 }
 
@@ -52,6 +58,7 @@ async function initLocations() {
   _loaded = true
   pending.value = true
   await loadFromCache()
+  if (locations.value.length) pending.value = false
   await fetchFromServer()
   pending.value = false
 
@@ -108,10 +115,15 @@ export const useLocations = () => {
         locations.value = locations.value.map((l) =>
           l.id === tempId ? (result as LocalLocation) : l,
         )
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
         return result as LocalLocation
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          await dbDeleteLocation(tempId)
+          locations.value = locations.value.filter((l) => l.id !== tempId)
+          throw e
+        }
         // Will sync later
       }
     }
@@ -153,10 +165,17 @@ export const useLocations = () => {
         const updated = { ...(result as LocalLocation), _pending: false }
         await dbPutLocation(updated)
         locations.value = locations.value.map((l) => (l.id === id ? updated : l))
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
         return updated
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          if (existing) {
+            await dbPutLocation({ ...existing })
+            locations.value = locations.value.map((l) => (l.id === id ? existing : l))
+          }
+          throw e
+        }
         // Will sync later
       }
     }
@@ -184,9 +203,16 @@ export const useLocations = () => {
       try {
         await $fetch(`/api/locations/${id}`, { method: 'DELETE' })
         await dbDeleteLocation(id)
-        const { dbDequeueOp } = await import('~/utils/db')
         await dbDequeueOp(opId)
-      } catch {
+      } catch (e) {
+        if (isRejected(e)) {
+          await dbDequeueOp(opId)
+          if (existing) {
+            await dbPutLocation({ ...existing })
+            locations.value = [...locations.value, existing]
+          }
+          throw e
+        }
         // Will sync later
       }
     }
@@ -196,5 +222,14 @@ export const useLocations = () => {
     await fetchFromServer()
   }
 
-  return { locations, pending, addLocation, updateLocation, deleteLocation, refresh }
+  return {
+    locations,
+    pending,
+    loadError,
+    loaded,
+    addLocation,
+    updateLocation,
+    deleteLocation,
+    refresh,
+  }
 }
